@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicio 24 - Media Ponderada</title> 
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <!-- MathJax para renderizar fórmulas LaTeX (se mantiene por si se añaden ejercicios con fórmulas) -->
+    <script type="text/javascript" id="MathJax-script" async
+      src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+    </script>
+    <style>
+        /* Paleta de colores adaptada a tonos rojos y grises, con feedback verde/rojo */
+        :root {
+            --rojo-oscuro: #8B0000; /* Para títulos, botones principales */
+            --fondo-claro-rojo: #FFEEEE; /* Fondo rojo claro */
+            --simbolo-fondo-rojo: #FFCDD2; /* Rojo claro para los símbolos del fondo */
+            --rojo-accion: #FF4500; /* Para botones de acción, acentos */
+            --negro-carbon: #333333; /* Texto principal */
+            --rojo-error: #F44336; /* Rojo para mensajes de error */
+            --verde-exito: #4CAF50; /* Verde para mensajes de éxito */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--fondo-claro-rojo); /* Fondo base general: rojo claro */
+            color: var(--negro-carbon); /* Texto principal */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+            padding: 2rem; /* Añadir padding para espacios en pantallas pequeñas */
+            box-sizing: border-box; /* Incluir padding en el tamaño total */
+
+            /* --- Fondo con símbolos matemáticos en diagonal (rojo claro) --- */
+            background-image: url("data:image/svg+xml,%3Csvg width='200' height='200' viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Ctext x='40' y='60' font-family='Inter, sans-serif' font-size='80' fill='%23FFCDD2' fill-opacity='0.4'%3E%2B%3C/text%3E%3Ctext x='140' y='160' font-family='Inter, sans-serif' font-size='80' fill='%23FFCDD2' fill-opacity='0.4'%3E%C3%97%3C/text%3E%3Ctext x='140' y='60' font-family='Inter, sans-serif' font-size='80' fill='%23FFCDD2' fill-opacity='0.4'%3E-%3C/text%3E%3Ctext x='40' y='160' font-family='Inter, sans-serif' font-size='80' fill='%23FFCDD2' fill-opacity='0.4'%3E%C3%B7%3C/text%3E%3C/svg%3E");
+            background-repeat: repeat;
+            background-size: 200px 200px;
+            transition: background-color 0.5s ease; /* Transición para el color de fondo del body */
+        }
+
+        /* Clases para cambiar el color de fondo del body */
+        body.correct-answer {
+            background-color: var(--verde-exito);
+        }
+        body.incorrect-answer {
+            background-color: var(--rojo-error);
+        }
+
+        /* Contenedor principal para el contenido, ahora transparente y sin sombra */
+        .container {
+            background-color: transparent; /* Fondo transparente para que se vea el fondo de símbolos */
+            padding: 3rem;
+            border-radius: 1rem;
+            box-shadow: none; /* Sin sombra para eliminar el efecto de "cuadro" */
+            max-width: 800px;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+            text-align: left; /* Alineación de texto dentro del contenedor */
+        }
+
+        h1 {
+            color: var(--rojo-oscuro); /* Título principal en rojo oscuro */
+            font-weight: 900;
+            font-size: 3.5rem; /* TAMAÑO DEL TÍTULO AUMENTADO */
+            margin-bottom: 1.5rem;
+            text-align: center; /* Centrar el título del ejercicio */
+        }
+
+        h2 {
+            color: var(--rojo-oscuro);
+            font-weight: 700;
+            font-size: 1.8rem;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid var(--simbolo-fondo-rojo); /* Borde en tono de rojo claro */
+            padding-bottom: 0.5rem;
+        }
+
+        h3 {
+            color: var(--rojo-accion); /* Color de acento para subtítulos */
+            font-weight: 700;
+            font-size: 1.4rem;
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        p {
+            color: var(--negro-carbon);
+            margin-bottom: 1rem;
+            font-size: 1.15rem;
+            line-height: 1.6;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            background-color: white; /* Fondo blanco para la tabla */
+            border-radius: 0.5rem;
+            overflow: hidden; /* Para que los bordes redondeados funcionen con el overflow */
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 0.75rem;
+            text-align: center;
+            font-size: 1rem;
+        }
+
+        th {
+            background-color: var(--fondo-claro-rojo); /* Fondo de encabezado de tabla en rojo claro */
+            color: var(--negro-carbon);
+            font-weight: 700;
+        }
+
+        .input-group {
+            margin-top: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            width: 100%;
+        }
+        .input-group label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--negro-carbon);
+        }
+        input[type="number"] {
+            padding: 0.75rem;
+            border: 1px solid var(--simbolo-fondo-rojo); /* Borde del input en tono de rojo claro */
+            border-radius: 0.5rem;
+            font-size: 1.1rem;
+            width: 200px; /* Ancho fijo para el input de número */
+            text-align: center;
+            color: var(--negro-carbon);
+            background-color: white; /* Fondo blanco para el input */
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--rojo-accion); /* Color de foco en rojo de acción */
+            box-shadow: 0 0 0 3px rgba(255, 69, 0, 0.2);
+        }
+
+        .check-button {
+            background-color: var(--rojo-accion); /* Botón en rojo de acción */
+            color: white;
+            padding: 1rem 2.5rem;
+            border-radius: 0.75rem;
+            font-weight: 700;
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+            font-size: 1.1rem;
+            letter-spacing: 0.05em;
+            border: none;
+            cursor: pointer;
+        }
+        .check-button:hover {
+            background-color: #CC3700; /* Tono más oscuro de rojo de acción */
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 69, 0, 0.3);
+        }
+
+        .feedback-message {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            text-align: center;
+        }
+        .feedback-message.correct {
+            background-color: #E6F7E9; /* Verde muy claro */
+            color: var(--verde-exito);
+            border: 1px solid var(--verde-exito);
+        }
+        .feedback-message.incorrect {
+            background-color: #FEEBEB; /* Rojo muy claro */
+            color: var(--rojo-error);
+            border: 1px solid var(--rojo-error);
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 3rem;
+            width: 100%;
+        }
+
+        .action-button {
+            background-color: var(--rojo-oscuro); /* Botón principal en rojo oscuro */
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 700;
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 1rem;
+            letter-spacing: 0.02em;
+        }
+
+        .action-button:hover {
+            background-color: #660000; /* Tono más oscuro de rojo oscuro al pasar el ratón */
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(139, 0, 0, 0.2);
+        }
+
+        .action-button.secondary {
+            background-color: var(--rojo-accion); /* Botón secundario en rojo de acción */
+            color: white; /* Texto en blanco para el botón rojo de acción */
+        }
+
+        .action-button.secondary:hover {
+            background-color: #CC3700; /* Tono más oscuro de rojo de acción al pasar el ratón */
+            box-shadow: 0 4px 10px rgba(255, 69, 0, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Ejercicio 24: Media Ponderada Compleja</h1>
+
+        <h3>📘 Cálculo con Múltiples Categorías</h3>
+        <p>La **media ponderada** es un tipo de promedio que asigna diferentes "pesos" o importancias a cada uno de los valores en un conjunto de datos. En lugar de sumar todos los valores y dividir por el total, cada valor se multiplica por su peso correspondiente, se suman estos productos y luego se divide por la suma total de los pesos. Esto permite que ciertos valores contribuyan más al promedio final que otros.</p>
+        <p>Una universidad desea calcular el promedio ponderado de notas de sus estudiantes considerando no solo la calificación final sino también el peso de cada asignatura y el nivel académico (pregrado o posgrado). La tabla es:</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Nivel</th>
+                    <th>Nota promedio</th>
+                    <th>Créditos</th>
+                    <th>Número de estudiantes</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>Pregrado</td><td>78</td><td>3</td><td>200</td></tr>
+                <tr><td>Pregrado</td><td>85</td><td>4</td><td>120</td></tr>
+                <tr><td>Posgrado</td><td>90</td><td>5</td><td>50</td></tr>
+                <tr><td>Posgrado</td><td>95</td><td>6</td><td>30</td></tr>
+            </tbody>
+        </table>
+
+        <p>Pregunta: ¿Cuál es la media ponderada total considerando el peso de los créditos y el número de estudiantes?</p>
+
+        <div class="answer-section">
+            <h3>Tu Respuesta</h3>
+            <p class="hint">Por favor, ingresa tu respuesta con <b>dos decimales</b>.</p>
+
+            <div class="input-group">
+                <label for="inputMediaPonderada">Media Ponderada Total:</label>
+                <input type="number" id="inputMediaPonderada" step="0.01" placeholder="">
+            </div>
+
+            <button class="check-button" onclick="checkAnswers()">Comprobar Respuesta</button>
+            <div id="feedback" class="feedback-message hidden"></div>
+        </div>
+
+        <div class="nav-buttons">
+            <!-- Botón "Anterior" -->
+            <a href="/ejercicio23" class="action-button">Anterior</a>
+
+            <!-- Botón "Siguiente" -->
+            <a href="/ejercicio25" class="action-button secondary">Siguiente</a>
+        </div>
+    </div>
+
+    <script>
+        // Función para redondear a dos decimales
+        const roundToTwoDecimals = (num) => {
+            return Math.round(num * 100) / 100;
+        };
+
+        // Datos del problema
+        const universityData = [
+            { nivel: 'Pregrado', nota: 78, creditos: 3, estudiantes: 200 },
+            { nivel: 'Pregrado', nota: 85, creditos: 4, estudiantes: 120 },
+            { nivel: 'Posgrado', nota: 90, creditos: 5, estudiantes: 50 },
+            { nivel: 'Posgrado', nota: 95, creditos: 6, estudiantes: 30 }
+        ];
+
+        let correctMediaPonderada = NaN;
+
+        // Función para calcular la media ponderada total
+        const calculateWeightedMean = (data) => {
+            let sum_weighted_notes = 0;
+            let sum_weights = 0;
+
+            data.forEach(item => {
+                const weight = item.creditos * item.estudiantes;
+                sum_weighted_notes += item.nota * weight;
+                sum_weights += weight;
+            });
+
+            if (sum_weights === 0) return NaN;
+            return roundToTwoDecimals(sum_weighted_notes / sum_weights);
+        };
+
+        // Inicializar las respuestas correctas al cargar la página
+        document.addEventListener('DOMContentLoaded', () => {
+            correctMediaPonderada = calculateWeightedMean(universityData);
+            console.log("Media Ponderada Correcta:", correctMediaPonderada); // Para depuración
+        });
+
+        // Función para comprobar las respuestas del usuario
+        function checkAnswers() {
+            let allCorrect = true;
+            const feedbackElement = document.getElementById('feedback');
+            const bodyElement = document.body;
+
+            // Reiniciar clases de feedback y bordes de inputs
+            bodyElement.classList.remove('correct-answer', 'incorrect-answer');
+            feedbackElement.classList.add('hidden');
+            feedbackElement.classList.remove('correct', 'incorrect');
+
+            const inputMediaPonderada = document.getElementById('inputMediaPonderada');
+            inputMediaPonderada.style.borderColor = 'var(--simbolo-fondo-rojo)';
+
+            const userMediaPonderada = roundToTwoDecimals(parseFloat(inputMediaPonderada.value));
+
+            // Comprobar Media Ponderada
+            if (userMediaPonderada === correctMediaPonderada && !isNaN(userMediaPonderada)) {
+                inputMediaPonderada.style.borderColor = 'var(--verde-exito)';
+            } else {
+                inputMediaPonderada.style.borderColor = 'var(--rojo-error)';
+                allCorrect = false;
+            }
+
+            if (allCorrect) {
+                feedbackElement.textContent = '¡Felicidades! Tu respuesta es correcta.';
+                feedbackElement.classList.add('correct');
+                bodyElement.classList.add('correct-answer');
+
+                setTimeout(() => {
+                    window.location.href = '/ejercicio25'; // Redirige al siguiente ejercicio
+                }, 2000); // 2 segundos
+            } else {
+                feedbackElement.textContent = 'Tu respuesta es incorrecta. Por favor, revisa e inténtalo de nuevo.';
+                feedbackElement.classList.add('incorrect');
+                bodyElement.classList.add('incorrect-answer');
+
+                setTimeout(() => {
+                    bodyElement.classList.remove('incorrect-answer');
+                }, 5000); // 5 segundos
+            }
+            feedbackElement.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resultados de Cálculos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* Paleta de colores "Calm Analytics" */
+        :root {
+            --azul-petroleo: #2364AA;
+            --celeste-claro: #73BFB8;
+            --gris-claro: #F5F5F5;
+            --gris-medio: #C5C6C7;
+            --naranja-suave: #FFA630;
+            --negro-carbon: #333333;
+            --rojo-error: #EF4444; /* Rojo fuerte para mensajes de error */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif; /* Aplica la fuente Inter */
+            background-color: var(--gris-claro); /* Fondo base: gris claro */
+            color: var(--negro-carbon); /* Color de texto principal por defecto */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start; /* Alinea arriba para que el contenido fluya */
+            min-height: 100vh;
+            text-align: center;
+            padding: 2rem 1rem; /* Padding a los lados para móviles, y arriba/abajo */
+            
+            /* Símbolos matemáticos de fondo */
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><text x="0" y="20" font-family="serif" font-size="20" fill="%23c5c6c7" opacity="0.3">Σ</text><text x="50" y="20" font-family="serif" font-size="20" fill="%23c5c6c7" opacity="0.3">∫</text><text x="25" y="60" font-family="serif" font-size="20" fill="%23c5c6c7" opacity="0.3">µ</text><text x="75" y="60" font-family="serif" font-size="20" fill="%23c5c6c7" opacity="0.3">σ</text><text x="0" y="80" font-family="serif" font-size="20" fill="%23c5c6c7" opacity="0.3">∆</text><text x="50" y="80" font-family="serif" font-size="20" fill="%23c5c6c7" opacity="0.3">√</text></svg>');
+            background-repeat: repeat;
+            background-size: 100px 100px; /* Tamaño de cada repetición del patrón */
+        }
+
+        .main-content-wrapper {
+            max-width: 800px; /* Ancho máximo para el contenido */
+            width: 100%;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+            z-index: 10; /* Asegura que el contenido esté por encima del fondo */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        h1 {
+            color: var(--azul-petroleo);
+            font-weight: 900;
+            margin-bottom: 1.5rem;
+            font-size: 3rem;
+            line-height: 1.2;
+        }
+        
+        h2 {
+            color: var(--naranja-suave);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            font-size: 1.875rem;
+        }
+
+        p {
+            color: var(--negro-carbon);
+            margin-bottom: 0.75rem;
+            line-height: 1.6;
+        }
+
+        .action-button {
+            background-color: var(--azul-petroleo);
+            color: white;
+            padding: 1rem 2.5rem;
+            border-radius: 0.75rem;
+            font-weight: 700;
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin: 0.75rem;
+            font-size: 1.1rem;
+            letter-spacing: 0.05em;
+        }
+        .action-button:hover {
+            background-color: #1a4b7a;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(35, 100, 170, 0.3);
+        }
+
+        /* Estilos para el nuevo formato de cada medida */
+        .measure-card {
+            background-color: rgba(255, 255, 255, 0.85); /* Ligera transparencia para ver el fondo */
+            border-radius: 0.75rem; /* Bordes más suaves */
+            padding: 1.5rem;
+            margin-bottom: 1.5rem; /* Espacio entre cada tarjeta */
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05); /* Sombra más sutil */
+            width: 100%;
+            max-width: 700px;
+            text-align: left;
+            border: 1px solid var(--gris-medio); /* Borde suave */
+        }
+
+        .measure-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .measure-icon {
+            width: 24px; /* Tamaño del icono */
+            height: 24px;
+            margin-right: 0.75rem;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+        /* Iconos específicos por medida (puedes añadir más si tienes SVGs) */
+        .icon-mean { background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iIzIzNjRBQUEiPjxwYXRoIGQ9Ik0zIDNoMTh2MThIM3YtMTh6bTE4LTEuNWExLjUgMS41IDAgMCAxIDEuNSAxLjV2MThhMS41IDEuNSAwIDAgMS0xLjUgMS41SDIuOTk5QzIuMTc2IDIzLjUgMS41IDIyLjgzNyAxLjUgMjEuOTk4VjMuMDAyQzEuNSA0LjY3NyA0LjY3NyAxLjUgMy4wMDIgMS41em0xLjUgNC41di0xLjVsLTUuMDYzIDUuMDYzLTEuNDQ3LS43MjQtLjk2My0uOTYzLS43Mi0uNzItNS4wNjMtNS4wNjNhLjUuNSAwIDAgMC0uNzA3IDBsLTUuMDYzIDUuMDYzLS41LS41di0xLjVsLS41LS41di0xLjVsLS41LS41djEuNzAzbC0xLjYxNyAxLjYxN2EuNS41IDAgMCAwIDAgLjcwN2wzLjkxIDMuOTEwMi4wODcuMDg4Ljg2My44NjMgMS4yMjQgMS4yMjQgMS42NjcuODY0LjcyLjcyLS40ODEtLjQ4Mi0uNzItLjcyLS45NjMtLjk2My0uNzI0LTEuNDQ3LTUuMDYzLTUuMDYzeiIvPjwvc3ZnPg=='); }
+        .icon-median { background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iIzIzNjRBQUEiPjxwYXRoIGQ9Ik0zIDNoMTh2MThIM3YtMTh6bTE4LTEuNWExLjUgMS41IDAgMCAxIDEuNSAxLjV2MThhMS41IDEuNSAwIDAgMS0xLjUgMS41SDIuOTk5QzIuMTc2IDIzLjUgMS41IDIyLjgzNyAxLjUgMjEuOTk4VjMuMDAyQzEuNSA0LjY3NyA0LjY3NyAxLjUgMy4wMDIgMS41em0xLjc1IDQuNmg-OS42NzVMMTIgMTIuMjk0VjYuODQ2TDguNjI1IDYuNTc2VjkuNTgzTDIuMjUgNS41djEwLjcxMmwxLjUzLS4zMTR6bS0xLjUtLjY2NWwtLjI1LS41LTIuMi43NUwxNi41IDIuODUyVjYuMDMzbC0xLjUtLjU3MS00LjI1IDEuNTUxVjEyLjgxTDYuNzUgOS4wMzRsLTQuNSAxLjV2MTAuNDUzYzAgLjcuNSAxLjIgMS4yIDEuMkw1LjQ3NSAyMy41bDEuMjctLjI1bDEuNS4xNDZsMS41LS40MTRsMS40NTMtLjMzNmwuNzUuMDgzbDEuNjUzLjI1bC45NjUtLjA4MyAxLjI5Mi0uMjVsMS4zMzgtLjQxNkwyMC43NSAyMC43Nkg1VjEzLjI1bDEuNzUtLjUgMS41LTEuNSAxLjUtLjV6Ii8+PC9zdmc+'); }
+        .icon-mode { background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iIzIzNjRBQUEiPjxwYXRoIGQ9Ik0zIDNoMTh2MThIM3YtMTh6bTE4LTEuNWExLjUgMS41IDAgMCAxIDEuNSAxLjV2MThhMS41IDEuNSAwIDAgMS0xLjUgMS41SDIuOTk5QzIuMTc2IDIzLjUgMS41IDIyLjgzNyAxLjUgMjEuOTk4VjMuMDAyQzEuNSA0LjY3NyA0LjY3NyAxLjUgMy4wMDIgMS41em0xLjUgMS41djIuNDQyTDguNTYzIDIwLjIzMyA1LjA1NSAxOS4yMjQgNS41IDcuOTU4bDMuMzUyIDIuNjUyIDIuMjg1IDIuMjg1IDMuNTE1IDMuNTE1IDMuMDEtMy4wMTUgMS41LS41eiIvPjwvc3ZnPg=='); }
+        .icon-range { background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iIzIzNjRBQUEiPjxwYXRoIGQ9Ik0zIDNoMTh2MThIM3YtMTh6bTE4LTEuNWExLjUgMS41IDAgMCAxIDEuNSAxLjV2MThhMS41IDEuNSAwIDAgMS0xLjUgMS41SDIuOTk5QzIuMTc2IDIzLjUgMS41IDIyLjgzNyAxLjUgMjEuOTk4VjMuMDAyQzEuNSA0LjY3NyA0LjY3NyAxLjUgMy4wMDIgMS41em0xLjUtMS41aC0xLjV2LTEuNWExLjUgMS41IDAgMCAxIDEuNSAxLjV6bS02Ljc1IDcuNmg0LjV2Mi42OTVsLTQuNS0uMDY1eiIvPjwvc3ZnPg=='); }
+        .icon-variance { background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iIzIzNjRBQUEiPjxwYXRoIGQ9Ik0zIDNoMTh2MThIM3YtMTh6bTE4LTEuNWExLjUgMS41IDAgMCAxIDEuNSAxLjV2MThhMS41IDEuNSAwIDAgMS0xLjUgMS41SDIuOTk5QzIuMTc2IDIzLjUgMS41IDIyLjgzNyAxLjUgMjEuOTk4VjMuMDAyQzEuNSA0LjY3NyA0LjY3NyAxLjUgMy4wMDIgMS41em01LjI1IDMuNXY5aC0xLjV2LTloLTEuNXY5aC0xLjV2LTloLTEuNXY5aC0xLjV2LTloLTEuNXY5aC0xLjV2LTloLS42bC00LjUgMi4yNWgxLjV2LTExLjI1bC0xLjUuNzUuNzUtMi4yNS0xLjUtLjczMWwtLjc1LS4wOTMuNzUtMi41MTZIMzEzLjVzMS42NTYgMCAxLjY1NiAxLjY1NkwzLjczOCAxNi45MTJsLjA1Mi4wNjJsLjI5Mi4yOTIuODUzLjkzMi45OTkuOTg3eiIvPjwvc3ZnPg=='); }
+        .icon-std-dev { background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iIzIzNjRBQUEiPjxwYXRoIGQ9Ik0zIDNoMTh2MThIM3YtMTh6bTE4LTEuNWExLjUgMS41IDAgMCAxIDEuNSAxLjV2MThhMS41IDEuNSAwIDAgMS0xLjUgMS41SDIuOTk5QzIuMTc2IDIzLjUgMS41IDIyLjgzNyAxLjUgMjEuOTk4VjMuMDAyQzEuNSA0LjY3NyA0LjY3NyAxLjUgMy4wMDIgMS41em00LjUuNmgxLjVoLTEuNXoiLz48L3svgsInN2ZyI%252B'); }
+        .icon-cv { background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iIzIzNjRBQUEiPjxwYXRoIGQ9Ik0zIDNoMTh2MThIM3YtMTh6bTE4LTEuNWExLjUgMS41IDAgMCAxIDEuNSAxLjV2MThhMS41IDEuNSAwIDAgMS0xLjUgMS41SDIuOTk5QzIuMTc2IDIzLjUgMS41IDIyLjgzNyAxLjUgMjEuOTk4VjMuMDAyQzEuNSA0LjY3NyA0LjY3NyAxLjUgMy4wMDIgMS41em02Ljc1IDExLjI1VjkuMTY5bC42MzUtLjQ4MSAxLjA1LS44ODkuODg5LS44OSAxLjItMS4wNjMuNjE5LS43MTguNjY3LS45Mi40Mi0uNDEuMzYxLS4zOTUuMzIxLS41LjE0NC0uMjI2LjEwNy0uMTE2Yy4xNzYtLjE3NS4zMzUtLjM0Mi40NzItLjUwOC42NDMtLjc2NiAxLjQ1My0xLjU1MSAxLjQ1My0xLjU1MXYtMS41bC41LS41di0xLjVsLjUuNXptNi4yNS05LjdoLTEuNXYtMS41aDEuNXYxLjV6bS0xLjUuNzV2LS43NWw0LjUtLjU3MS43NS0xLjUuNzUtMS41LS4xNTUtLjAxNmw0LjQ5OS00LjUtMS41Ljg5Mi0xLjQ1My0xLjAxNS0xLjUuNjEzLTIuOTMyLjc5Mi01LjIzMS4wNjUtNS40MTUtLjY3NS01LjU1Mi0uNzU3LTUuMi0xLjA5OS0yLjU5Mi0uNTgyLTIuMDgyLS45Ni0yLjI5NC0xLjE3MS0yLjY1Mi0uMzMtMi42Ni0uNzc5LTQuMjUtMi4xMjctNC40NzUtLjUzMi00LjQ4Mi0uODQyLTUuNTc1LTEuNjgyLTUuNjI1LTIuMjg2LTMuNjgtLjM2Ny0zLjY5NC0uODQyLTUuNzMyLTUuODIyLTEuMS01Ljg3NS0uMDk5LTYuMzg0LTMuMjktMi4xMjctMy45Mi0uNjEtMy45Ni0uNzc5LTQuNTgtMS43OTMtNS40MTUtMi4zNzUtNS44NzQtLjkxOS02LjQ4NC0uNjUyLTcuNTgtMS42OTMtNy43MzQtLjEwOC03Ljc1Ni0uMTk5LTcuODUtLjQ1OC03Ljg5OC0uOTYtNy45Mi0xLjQ1My04Ljg2Ny0xLjU3MS05Ljk4OC0uNTcxLTEyLjAwMi0uNjQ1LTEyLjY5My0uNDQ5LTEzLjA5Mi0uMjUyLTEzLjM2OC0uMTE2LTEzLjkwMS0uMDk5LTE0LjkyMy0uMjItMTUuNS0uNzk0LTE2LjIyOS0xLjU0Mi0xNi41NzEtMS42NjYtMTYuOTY5LTIuMzgyLTE4LjMzMy0uODc3LTIuODg3LTEuMjE1LTMuNDctMi41NTUtMy41MTMtMy43OTMtMi4yNTItMy44NTMtMi4yNTItNC41My0yLjQxMi00LjY2Ni0yLjUyMS00Ljc5Mi0yLjYzOC01LjQ1Ni0zLjE1OC01LjQ4Mi0zLjIzOC01LjU4My0zLjM4Ni01LjU5Ni0zLjQ2Ny01Ljc0OS0zLjcyMS02LjMyMi0zLjQyNi02LjY2NS0zLjU3NS03LjA4NC0zLjU3NS03LjI5OS0zLjcwMS03LjUzMi0zLjc4MS03LjcwMi00LjAxNi03LjgyOS00LjM2Mi04LjAyMi00Ljg0Mi04LjYxNS01LjI5MS05LjEzNS01LjY3NC05LjQ1Mi02LjE0MS05LjU5OC02LjYxOS05LjgyMi02Ljc1Mi01LjMzMS0uMzg2LTUuNDU2LS42NDQtNi40My0uNDQ5LTYuNDctLjQ5NS02LjY1NS0uNjkzLTYuODMzLS43NTctNy42NTMtLjU1OC04LjIyNi0uMjY4LTguMzY3LS4xOTMtOS4wNzMtLjEwNy05LjM5MS0uNTMyLTEwLjUyMi0uNDQ5LTEwLjYxOS0uNzgzLTEwLjcwOS0xLjExNC0xMS41LTIuMDUxLTEyLjE2Ny0yLjE3Ny0xMy41OTgtMi40MjgtMTQuNjQ4LTIuNjU3LTE1LjUzOC0yLjUyMi0xNi4zMjItMi41ODUtMTcuOTY1LTIuNzc2LTE4LjU0OC0zLjI5My0xOS4yMjktMy41OTgtMjAuMjA5LTQuMDk3LTIwLjc0NS01LjY0Mi0yMC44NTQtNS43ODMtMjEuMDE2LTUuOTU5LTIxLjAyOS02LjE2OC0yMS4yMjEtNi43ODMtMjEuNTIxLTcuNDIyLTIyLjA1MS04LjEwMS0yMi4xMTEtOC41OTItMjIuMzAxLTkuMTYxLTIyLjc0Ny05LjU0MS0yMy4wMDEtMTAuMjEyLTIzLjQ3OC0xMC41NzktMjMuNTcxLTEwLjY5OC0yMy43MzktMTAuODY1LTI0LjAwMi0xMS4wOTEtMjQuMDcxLTExLjQyMi0yNC4yNTUtMTEuNzgyLTI0LjMyMi0xMi4wMDgtMjQuNDIzLTEyLjQ0MS0yNC42MTYtMTIuNjUxLTI0Ljc5Ny0xMi44OTItMjQuOTg5LTEzLjI2OS0yNS4wNjUtMTMuMzk2LTI1LjIxNC0xMy44MzItMjUuODE2LTE0LjI0MS0yNi42NjUtMTQuNjk3LTI3LjI4Mi0xNS4xMjItMjcuNzQ1LTE1LjU2NS0yOC4yMTQtMTUuODc5LTI4LjQ0Ny0xNi4zMDItMjguNTcyLTE2LjQ1Mi0yOC43NDUtMTYuNjIzLTI4LjkwOS0xNi43NTktMjguNzEyLTE2Ljk4NS0yOC44MjgtMTcuMTAxLTI4Ljg2Ny0xNy4yMDYtMjguOTQ1LTE3LjQ2My0yOS4xNzItMTcuNzA1LTI5LjM4OS0xNy44NDctMjkuNzIyLTE4LjM1Mi0zMC4wNTctMTguNjIxLTMwLjEzMS0xOC44ODItMzEuMTYyLTE5LjQxNi0zMS41NTItMTkuNzk0LTMyLjExMi0yMC41MTktMzMuMDEyLTIwLjk4MS0zMy4yMjEtMjEuMjE2LTMzLjI2NC0yMS4yOTgtMzMuNDU4LTIxLjUyOS0zMy43NDQtMjEuODM1LTMzLjkyOS0yMi4wNDItMzQuMDc1LTIyLjQwOS0zNC4yNzUtMjIuNjI3LTM0LjQ2OS0yMi44NzktMzQuNzk5LTIzLjM4OC0zNC45MTgtMjMuNTk5LTM1LjY2NS0yNC43NTktMzUuNzk3LTI1LjA0OS0zNi40NjQtMjUuNjUxLTM2LjQzMy0yNS45OTgtMzcuMTEyLTI2LjY0Ny0zNi41OTItMjcuMDgzLTM2LjkwNy0yNy41MjEtMzcuODg2LTI3Ljk1NS0zOC4zOTgtMjguMTQ2LTM4LjIyOC0yOC40ODItMzguOTk3LTI5LjA3NS0zOC41MDItMjkuNDUyLTQwLjEzNC0zMC43NTEtNDAuNjE0LTMwLjk3OS00MS40MzctMzEuMzg4LTQyLjA3NS0zMS43OTctNDMuNTg4LTMyLjc3Ni00NC4yNjYtMzMuNDQ4LTQ0LjM5Mi0zMy45OTEtNDQuNzE3LTM0LjM4Mi00NC42MzItMzQuNzg3LTQ0LjkwOC0zNS4xMzctNDUuMDE2LTM1LjY4OC00NS40NjktMzYuMDg4LTQ1Ljg4Mi0zNi40ODctNDYuMjI5LTM3LjExMi00Ni41NzUtMzcuNTc1LTQ2LjcyNy0zNy44NTktNDcuMjQxLTQ4LjMwMi00OC45MDgtNDkuNTAyLTQ5LjY0OS01MC4xOTYtNTAuMzY2LTUxLjIwNy01MS4zNDYtNTIuMTY3LTUzLjMyMi01My43NzItNTUuMTk2LTU3LjExMi01OC41MjgtNjEuMjQxLTY2LjA4MS03Mi4yMTEtNzIuMzk5LTc2LjkxNS04MS40NjktOTQuNzU1LTE0Mi4xNzQtMTc3Ljg4My0yNTAuMzk5LTM0Ny40MTQtNTAwLjM1Mi02NDYuODQyLTE0ODkuMDI0LTIyMzguNDU2LTMzMTkuODQ5LTU1NjUuNjY3LTEwMDAwLjA0OS0yNjY2Ni42NjcxeCUyMiUyMGZpbGw9IiMzMzAiJTNFPC9zdmc+'); }
+        .icon-iqr { background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iIzIzNjRBQUEiPjxwYXRoIGQ9Ik0zIDNoMTh2MThIM3YtMTh6bTE4LTEuNWExLjUgMS41IDAgMCAxIDEuNSAxLjV2MThhMS41IDEuNSAwIDAgMS0xLjUgMS41SDIuOTk5QzIuMTc2IDIzLjUgMS41IDIyLjgzNyAxLjUgMjEuOTk4VjMuMDAyQzEuNSA0LjY3NyA0LjY3NyAxLjUgMy4wMDIgMS41em0tMy41NjMtMi4wOTVsMS41LS41di0xLjVsMi4yNS0uNSAxLjUuNjY1LS4xNTUtLjAxNmw0LjQ5OS00LjUuMjQ2LS42MTMtLjM5OS0uMDc5LTUuNjEzIDcuOTk5LTEuNzc0LTIuMDY1Ljc2NC0uNzY2LTEuMTUxLS44NjEtMS4zNzctMS4xNDUtMS4yOTItMS40OTgtMS42NS0xLjY1LTEuNzE2LTEuODIyLTEuODI0LTIuNTUxLS40MzYtMi44NTItLjg4OS0zLjM1Mi0xLjI0My0zLjgxMy0xLjU1MS0zLjkyNi0xLjgyNC00LjA3OS0yLjAxNC00LjMwMS0yLjUxNi00LjI5Mi0yLjU5Mi00LjQ4Mi0yLjcyOC00LjU3Mi0yLjkwNC01LjY5NS0zLjE5Ny02LjEzNS0zLjIyNC02LjM1Ni0zLjUzNy02LjU5Ny0zLjgyNS02LjgzOS00LjE2OC03LjU5Ni03Ljc1Ni03Ljg5OC03Ljk3OC04LjIyNy04LjEwNy04LjM4MS04LjUzMi04LjU1MS04Ljg1NC05LjA2Ni05LjI3Ny05LjY1OS05Ljk2LDEwLjUwMi0xMC4wNzUtMTAuNjM2LTEwLjI3Mi0xMC40NzUtMTEuNzA0LTEyLjY3MS0xMi42NjctMTMuNTQxLTE0LjYzNy0xNC40NDUtMTUuMTczLTE1LjE4OC0xNi4wMTEtMTYuMzQtMTcuODMyLTE4LjMwNy0xOS4yMjYtMjAuNjg3LTIyLjAxMi0yNi41OC0zNC41LTM1LjQ5Ny01Ni43OTQtOTkuNjgyLTE2Ni40OTItMjIzNS4yNDMtMzM3My42MTctNTY2My42NzctMTAxMjYuNjk3LTI3MDQ5Ljk1MS02NzQ2NS42MTQyeCUyMiUyMGZpbGw9IiMzMzAiJTNFPC9zdmc+'); }
+        /* Puedes añadir más iconos con clases como .icon-median, .icon-mode, etc. */
+
+        .measure-title {
+            color: var(--azul-petroleo);
+            font-weight: 700;
+            font-size: 1.25rem; /* Título de la medida */
+        }
+        .measure-value {
+            color: var(--naranja-suave);
+            font-weight: bold;
+            font-size: 1.6rem; /* Valor del resultado más grande */
+            margin-top: 0.5rem;
+            margin-bottom: 1rem;
+            display: block; /* Para que ocupe su propia línea */
+        }
+        .measure-explanation {
+            color: var(--negro-carbon);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            text-align: left;
+        }
+        /* Para que ** en las explicaciones se vea en negrita */
+        .measure-explanation b, .measure-explanation strong {
+            font-weight: bold;
+            color: inherit; /* Mantener el color del texto de la explicación */
+        }
+        .not-calculable-text {
+            color: var(--rojo-error); /* Rojo fuerte para mensajes de error */
+            font-weight: 600;
+        }
+        .text-naranja-suave { /* Se mantiene para "No hay moda única" */
+            color: var(--naranja-suave);
+            font-weight: 600;
+        }
+
+        .explanation-step {
+            margin-bottom: 0.5rem;
+            padding-left: 1em; /* Indent steps */
+            position: relative;
+        }
+        .explanation-step:before {
+            content: "•"; /* Bullet point */
+            position: absolute;
+            left: 0;
+            color: var(--azul-petroleo);
+            font-weight: bold;
+        }
+        .code-block {
+            background-color: rgba(0, 0, 0, 0.03); /* Más sutil */
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            font-family: 'Courier New', Courier, monospace;
+            white-space: pre-wrap;
+            word-break: break-all;
+            margin-top: 0.5rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.9em;
+            text-align: left;
+            border: 1px dashed rgba(0, 0, 0, 0.1); /* Borde sutil */
+        }
+        /* Estilos para el banner de "No se pudo calcular" */
+        .error-message-box {
+            background-color: rgba(252, 232, 230, 0.85); /* Un rojo muy suave con transparencia */
+            border: 1px solid var(--rojo-error);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 700px;
+            text-align: left;
+            color: var(--rojo-error);
+            font-weight: 600;
+        }
+        .error-message-box b {
+            font-weight: bold;
+            color: inherit;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-content-wrapper">
+        <h1 class="text-4xl md:text-5xl font-bold mb-8">Resultados de Cálculos</h1>
+
+        <p class="text-xl mb-4"><b>Medidas seleccionadas:</b> <span id="selectedMeasuresDisplay" class="font-semibold"></span></p>
+        <p class="text-xl mb-6"><b>Datos ingresados (original):</b> <span id="inputDataDisplay" class="font-semibold break-words"></span></p>
+
+        <div id="resultsContainer" class="results-box hidden">
+            <h2 class="text-3xl font-bold mb-4">Cálculos Realizados:</h2>
+            </div>
+
+        <div class="flex flex-wrap justify-center mt-8">
+            <a href="/continuar" class="action-button">Volver a Ingresar Datos</a>
+            <a href="/" class="action-button">Volver al Inicio</a>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const measuresString = params.get('medidas');
+            const dataString = params.get('data');
+
+            const selectedMeasuresDisplay = document.getElementById('selectedMeasuresDisplay');
+            const inputDataDisplay = document.getElementById('inputDataDisplay');
+            const resultsContainer = document.getElementById('resultsContainer');
+
+            let measuresArray = [];
+            let numbers = [];
+            let originalDataString = ''; // To store the original, unparsed data string for display
+
+            // Display selected measures
+            if (measuresString) {
+                measuresArray = measuresString.split(',');
+                const friendlyNames = measuresArray.map(measure => {
+                    switch (measure) {
+                        case 'media-promedio': return 'Media (Promedio)';
+                        case 'mediana': return 'Mediana';
+                        case 'moda': return 'Moda';
+                        case 'media-ponderada': return 'Media Ponderada';
+                        case 'media-geometrica': return 'Media Geométrica';
+                        case 'rango': return 'Rango';
+                        case 'varianza': return 'Varianza';
+                        case 'desviacion-estandar': return 'Desviación Estándar';
+                        case 'coeficiente-variacion': return 'Coeficiente de Variación';
+                        case 'rango-intercuartilico': return 'Rango Intercuartílico (IQR)';
+                        default: return measure;
+                    }
+                });
+                selectedMeasuresDisplay.textContent = friendlyNames.join(', ');
+            } else {
+                selectedMeasuresDisplay.textContent = 'Ninguna medida seleccionada.';
+            }
+
+            // Display input data and parse to numbers
+            if (dataString) {
+                originalDataString = decodeURIComponent(dataString); // Store the original string
+                inputDataDisplay.textContent = originalDataString; // Display the original string
+
+                numbers = decodeURIComponent(dataString).split(/[, ]+/).filter(n => n !== '').map(Number);
+                numbers = numbers.filter(num => !isNaN(num)); // Filter out any non-numeric values
+            } else {
+                inputDataDisplay.textContent = 'No se ingresaron datos.';
+            }
+
+            // Only proceed with calculations if there are numbers and measures
+            if (numbers.length > 0 && measuresArray.length > 0) {
+                resultsContainer.classList.remove('hidden'); // Show the results container
+                const resultsDiv = document.createElement('div');
+                resultsDiv.className = 'space-y-6'; // More space between different measure results
+
+                // --- Statistical Calculation Functions ---
+
+                // Helper to format numbers
+                const formatNumber = (num) => {
+                    if (typeof num === 'number' && !isNaN(num)) {
+                        return num.toFixed(2); // Format to 2 decimal places
+                    }
+                    return '<span class="not-calculable-text">N/A</span>'; // Display N/A for non-numeric results
+                };
+
+                // Helper to convert **text** to <b>text</b> for bolding
+                const formatMarkdownToHtml = (text) => {
+                    // Replace **text** with <b>text</b>
+                    return text.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
+                };
+
+                // Common explanation for why a measure is not calculable
+                const notCalculableExplanation = (measureName, reason) => {
+                    return `
+                    <p class="not-calculable-text"><b>${measureName} no se pudo calcular.</b></p>
+                    <p>${reason}</p>
+                    <p>Por favor, revisa los datos ingresados o las condiciones para el cálculo de esta medida.</p>
+                    `;
+                };
+
+                // Media (Promedio)
+                const calculateMean = (arr) => {
+                    if (arr.length === 0) return NaN;
+                    const sum = arr.reduce((acc, val) => acc + val, 0);
+                    return sum / arr.length;
+                };
+                const explainMean = (arr, originalData) => {
+                    if (arr.length === 0) return notCalculableExplanation("Media", "No hay datos para calcular un promedio.");
+                    
+                    const sum = arr.reduce((acc, val) => acc + val, 0);
+                    const mean = sum / arr.length;
+                    
+                    let explanation = `
+                    <div class="explanation-step"><b>Paso 1: Sumar todos los datos.</b></div>
+                    <div class="code-block">${arr.join(' + ')} = ${sum}</div>
+                    <div class="explanation-step"><b>Paso 2: Contar el número total de datos.</b></div>
+                    <div class="code-block">Total de datos: ${arr.length}</div>
+                    <div class="explanation-step"><b>Paso 3: Dividir la suma total entre el número de datos.</b></div>
+                    <div class="code-block">${sum} / ${arr.length} = ${formatNumber(mean)}</div>
+                    La <b>Media</b> es el promedio de los datos. Representa el centro de los datos.
+                    `;
+                    return explanation;
+                };
+
+                // Mediana
+                const calculateMedian = (arr) => {
+                    if (arr.length === 0) return NaN;
+                    const sortedArr = [...arr].sort((a, b) => a - b);
+                    const mid = Math.floor(sortedArr.length / 2);
+                    if (sortedArr.length % 2 === 0) {
+                        return (sortedArr[mid - 1] + sortedArr[mid]) / 2;
+                    } else {
+                        return sortedArr[mid];
+                    }
+                };
+                const explainMedian = (arr, originalData) => {
+                    if (arr.length === 0) return notCalculableExplanation("Mediana", "No hay datos para encontrar un valor central.");
+                    
+                    const sortedArr = [...arr].sort((a, b) => a - b);
+                    const mid = Math.floor(sortedArr.length / 2);
+                    let median = calculateMedian(arr);
+
+                    let explanation = `
+                    <div class="explanation-step"><b>Paso 1: Ordenar los datos.</b></div>
+                    <p>Primero, contamos cuántos números hay: Total de datos: ${arr.length} (${arr.length % 2 === 0 ? 'número par' : 'número impar'})</p>
+                    <div class="code-block">${sortedArr.join(' ')}</div>
+                    <div class="explanation-step"><b>Paso 2: Encontrar la posición central.</b></div>
+                    `;
+                    if (arr.length % 2 === 0) {
+                        explanation += `
+                        <p>Como hay un número <b>par</b> de datos (${arr.length}), la mediana es el promedio de los dos valores centrales.</p>
+                        <p>Las posiciones centrales son ${mid} y ${mid + 1}. Los valores en esas posiciones son <b>${sortedArr[mid - 1]}</b> y <b>${sortedArr[mid]}</b>.</p>
+                        <div class="code-block">(${sortedArr[mid - 1]} + ${sortedArr[mid]}) / 2 = ${formatNumber(median)}</div>
+                        `;
+                    } else {
+                        explanation += `
+                        <p>Como hay un número <b>impar</b> de datos (${arr.length}), la mediana está en la posición <b>${mid + 1}</b>.</p>
+                        <p>El valor en esa posición es <b>${sortedArr[mid]}</b>.</p>
+                        <div class="code-block">Mediana = ${formatNumber(median)}</div>
+                        `;
+                    }
+                    explanation += `La <b>Mediana</b> es el valor central en un conjunto de datos ordenado. Divide el conjunto en dos mitades iguales.`;
+                    return explanation;
+                };
+
+                // Moda
+                const calculateMode = (arr) => {
+                    if (arr.length === 0) return [];
+                    const frequencyMap = {};
+                    arr.forEach(num => {
+                        frequencyMap[num] = (frequencyMap[num] || 0) + 1;
+                    });
+
+                    let maxFrequency = 0;
+                    for (const num in frequencyMap) {
+                        if (frequencyMap[num] > maxFrequency) {
+                            maxFrequency = frequencyMap[num];
+                        }
+                    }
+
+                    const modes = [];
+                    for (const num in frequencyMap) {
+                        if (frequencyMap[num] === maxFrequency) {
+                            modes.push(Number(num));
+                        }
+                    }
+                    // If all elements are unique or have same frequency (and more than 1 element), no mode.
+                    if (modes.length === arr.length && arr.length > 1) {
+                        return []; 
+                    }
+                    return modes;
+                };
+                const explainMode = (arr, originalData) => {
+                    if (arr.length === 0) return notCalculableExplanation("Moda", "No hay datos para encontrar la frecuencia de valores.");
+                    
+                    const modes = calculateMode(arr);
+                    let frequencyMap = {};
+                    arr.forEach(num => { frequencyMap[num] = (frequencyMap[num] || 0) + 1; });
+                    
+                    let frequencyList = Object.entries(frequencyMap).map(([value, count]) => `${value} → ${count} veces`).join('<br>');
+                    
+                    let explanation = `
+                    <div class="explanation-step"><b>Paso 1: Contar la frecuencia de cada dato.</b></div>
+                    <p>Contamos cuántas veces aparece cada número en el conjunto de datos:</p>
+                    <div class="code-block">${frequencyList}</div>
+                    <div class="explanation-step"><b>Paso 2: Identificar el(los) dato(s) con mayor frecuencia.</b></div>
+                    `;
+
+                    if (modes.length === 0) {
+                        explanation += `
+                        <p>En este caso, no hay un valor que se repita más que los otros, o todos los valores tienen la misma frecuencia. Por lo tanto, <b>no hay una moda única</b> para este conjunto de datos.</p>
+                        `;
+                    } else if (modes.length === 1) {
+                        explanation += `
+                        <p>El valor <b>${modes[0]}</b> es el que más se repite, con una frecuencia de ${frequencyMap[modes[0]]} veces.</p>
+                        <div class="code-block">Moda = ${modes[0]}</div>
+                        `;
+                    } else {
+                        explanation += `
+                        <p>Hay múltiples modas: <b>${modes.join(', ')}</b>, ya que todos se repiten con la misma frecuencia máxima.</p>
+                        <div class="code-block">Moda = ${modes.join(', ')}</div>
+                        `;
+                    }
+                    explanation += `La <b>Moda</b> es el valor(es) que aparece con mayor frecuencia en el conjunto de datos.`;
+                    return explanation;
+                };
+
+                // Rango
+                const calculateRange = (arr) => {
+                    if (arr.length === 0) return NaN;
+                    return Math.max(...arr) - Math.min(...arr);
+                };
+                const explainRange = (arr, originalData) => {
+                    if (arr.length === 0) return notCalculableExplanation("Rango", "No hay datos para calcular la diferencia entre el máximo y el mínimo.");
+                    if (arr.length === 1) return notCalculableExplanation("Rango", "Se requiere al menos dos valores para calcular el Rango. Con un solo dato, el rango es 0.");
+                    
+                    const maxVal = Math.max(...arr);
+                    const minVal = Math.min(...arr);
+                    const range = maxVal - minVal;
+
+                    let explanation = `
+                    <div class="explanation-step"><b>Paso 1: Identificar el valor más grande (Máximo).</b></div>
+                    <div class="code-block">Máximo = ${maxVal}</div>
+                    <div class="explanation-step"><b>Paso 2: Identificar el valor más pequeño (Mínimo).</b></div>
+                    <div class="code-block">Mínimo = ${minVal}</div>
+                    <div class="explanation-step"><b>Paso 3: Restar el valor mínimo al valor máximo.</b></div>
+                    <div class="code-block">${maxVal} - ${minVal} = ${formatNumber(range)}</div>
+                    El <b>Rango</b> es la diferencia entre el valor más grande y el valor más pequeño del conjunto de datos. Muestra la dispersión total de los datos.
+                    `;
+                    return explanation;
+                };
+
+                // Varianza (Poblacional)
+                const calculateVariance = (arr) => {
+                    if (arr.length === 0) return NaN;
+                    const mean = calculateMean(arr);
+                    const squaredDifferences = arr.map(num => Math.pow(num - mean, 2));
+                    return calculateMean(squaredDifferences); // Sum of squared differences / N
+                };
+                const explainVariance = (arr, originalData) => {
+                    if (arr.length === 0) return notCalculableExplanation("Varianza", "No hay datos para calcular la dispersión.");
+                    if (arr.length === 1) return notCalculableExplanation("Varianza", "Se requiere al menos dos datos para calcular la varianza. Con un solo dato, la varianza es 0.");
+                    
+                    const mean = calculateMean(arr);
+                    let sumSquaredDiffsSteps = [];
+                    let sumSquaredDiffsValue = 0;
+
+                    arr.forEach(num => {
+                        const diff = num - mean;
+                        const squaredDiff = Math.pow(diff, 2);
+                        sumSquaredDiffsSteps.push(`(${num} - ${formatNumber(mean)})² = ${formatNumber(squaredDiff)}`);
+                        sumSquaredDiffsValue += squaredDiff;
+                    });
+                    
+                    const variance = sumSquaredDiffsValue / arr.length;
+
+                    let explanation = `
+                    <div class="explanation-step"><b>Paso 1: Calcular la Media (Promedio) de los datos.</b></div>
+                    <p>Media = ${formatNumber(mean)}</p>
+                    <div class="explanation-step"><b>Paso 2: Restar la Media a cada dato y elevar el resultado al cuadrado.</b></div>
+                    <div class="code-block">${sumSquaredDiffsSteps.join('\n')}</div>
+                    <div class="explanation-step"><b>Paso 3: Sumar todos esos resultados (diferencias al cuadrado).</b></div>
+                    <div class="code-block">Suma de cuadrados = ${formatNumber(sumSquaredDiffsValue)}</div>
+                    <div class="explanation-step"><b>Paso 4: Dividir la suma de los cuadrados por el número total de datos.</b></div>
+                    <div class="code-block">${formatNumber(sumSquaredDiffsValue)} / ${arr.length} = ${formatNumber(variance)}</div>
+                    La <b>Varianza</b> mide cuánto se dispersan los datos alrededor de la media. Un valor alto indica mayor dispersión.
+                    `;
+                    return explanation;
+                };
+
+                // Desviación Estándar (Poblacional)
+                const calculateStandardDeviation = (arr) => {
+                    if (arr.length === 0) return NaN;
+                    const variance = calculateVariance(arr);
+                    return Math.sqrt(variance);
+                };
+                const explainStandardDeviation = (arr, originalData) => {
+                    if (arr.length === 0) return notCalculableExplanation("Desviación Estándar", "No hay datos para calcular la dispersión.");
+                    if (arr.length === 1) return notCalculableExplanation("Desviación Estándar", "Se requiere al menos dos datos para calcular la desviación estándar. Con un solo dato, la desviación estándar es 0.");
+                    
+                    const variance = calculateVariance(arr);
+                    const stdDev = calculateStandardDeviation(arr);
+
+                    let explanation = `
+                    <div class="explanation-step"><b>Paso 1: Calcular la Varianza de los datos.</b></div>
+                    <p>Varianza = ${formatNumber(variance)}</p>
+                    <div class="explanation-step"><b>Paso 2: Calcular la raíz cuadrada de la Varianza.</b></div>
+                    <div class="code-block">√${formatNumber(variance)} = ${formatNumber(stdDev)}</div>
+                    La <b>Desviación Estándar</b> es la raíz cuadrada de la varianza. Mide el promedio de la distancia de cada punto de datos a la media. Es una medida de dispersión muy utilizada.
+                    `;
+                    return explanation;
+                };
+
+                // Coeficiente de Variación
+                const calculateCoefficientOfVariation = (arr) => {
+                    if (arr.length === 0) return NaN;
+                    const mean = calculateMean(arr);
+                    const stdDev = calculateStandardDeviation(arr);
+                    if (mean === 0) return NaN; // Avoid division by zero
+                    return (stdDev / mean) * 100; // As a percentage
+                };
+                const explainCoefficientOfVariation = (arr, originalData) => {
+                    if (arr.length === 0) return notCalculableExplanation("Coeficiente de Variación", "No hay datos para calcular la variabilidad relativa.");
+                    if (arr.length === 1) return notCalculableExplanation("Coeficiente de Variación", "Se requiere al menos dos datos para calcular el coeficiente de variación. Con un solo dato, es 0.");
+                    
+                    const mean = calculateMean(arr);
+                    const stdDev = calculateStandardDeviation(arr);
+                    const cv = calculateCoefficientOfVariation(arr);
+
+                    if (mean === 0) {
+                        return notCalculableExplanation("Coeficiente de Variación", "La media de los datos es cero, lo que impide el cálculo del Coeficiente de Variación.");
+                    }
+
+                    let explanation = `
+                    <div class="explanation-step"><b>Paso 1: Calcular la Desviación Estándar de los datos.</b></div>
+                    <p>Desviación Estándar = ${formatNumber(stdDev)}</p>
+                    <div class="explanation-step"><b>Paso 2: Calcular la Media de los datos.</b></div>
+                    <p>Media = ${formatNumber(mean)}</p>
+                    <div class="explanation-step"><b>Paso 3: Dividir la Desviación Estándar entre la Media y multiplicar por 100 para obtener el porcentaje.</b></div>
+                    <div class="code-block">(${formatNumber(stdDev)} / ${formatNumber(mean)}) * 100 = ${formatNumber(cv)}%</div>
+                    El <b>Coeficiente de Variación (CV)</b> mide la dispersión relativa de los datos respecto a su media. Permite comparar la variabilidad de conjuntos de datos con diferentes unidades o medias muy diferentes. Se expresa comúnmente como un porcentaje.
+                    `;
+                    return explanation;
+                };
+
+                // Media Ponderada (Requires pairs of (value, weight))
+                const calculateWeightedMean = (dataPairs) => {
+                    if (!dataPairs || dataPairs.length === 0) return NaN;
+                    let sumOfProducts = 0;
+                    let sumOfWeights = 0;
+
+                    for (const pair of dataPairs) {
+                        sumOfProducts += pair.value * pair.weight;
+                        sumOfWeights += pair.weight;
+                    }
+
+                    if (sumOfWeights === 0) return NaN;
+                    return sumOfProducts / sumOfWeights;
+                };
+                const explainWeightedMean = (arr, originalData) => {
+                    // For weighted mean, we need data in pairs (value, weight).
+                    // We'll try to parse the originalDataString for this specific measure.
+                    // Assuming format: "value1:weight1,value2:weight2,..." or "value1 weight1,value2 weight2,..."
+                    const dataPairs = [];
+                    let parsingError = false;
+                    originalData.split(/[, ]+/).forEach(pairStr => {
+                        const parts = pairStr.split(':');
+                        if (parts.length === 2) {
+                            const value = Number(parts[0]);
+                            const weight = Number(parts[1]);
+                            if (!isNaN(value) && !isNaN(weight)) {
+                                dataPairs.push({ value, weight });
+                            } else {
+                                parsingError = true;
+                            }
+                        } else if (parts.length === 1 && pairStr !== '') {
+                             // If no colon, try to parse as single number (e.g., for general stats, but not weighted mean)
+                             // For weighted mean, if we only get single numbers, it's a parsing error for this specific calculation.
+                             parsingError = true;
+                        }
+                    });
+
+                    if (dataPairs.length === 0 || parsingError) {
+                        return notCalculableExplanation("Media Ponderada", `
+                            <p>Para calcular la Media Ponderada, los datos deben ser ingresados como **pares de valor y peso** (por ejemplo, "valor:peso" o "valor peso").</p>
+                            <p>Formato de ejemplo: **"10:2, 15:1, 20:3"** (representa (valor 10, peso 2), (valor 15, peso 1), (valor 20, peso 3)).</p>
+                            <p>Tus datos ingresados fueron: "${originalData}". No se pudo identificar el formato de pares valor:peso.</p>
+                        `);
+                    }
+
+                    const weightedMean = calculateWeightedMean(dataPairs);
+
+                    if (isNaN(weightedMean)) {
+                        return notCalculableExplanation("Media Ponderada", "La suma de los pesos es cero, lo que impide el cálculo de la Media Ponderada.");
+                    }
+
+                    let productSumSteps = dataPairs.map(p => `(${formatNumber(p.value)} * ${formatNumber(p.weight)})`).join(' + ');
+                    let sumOfProductsValue = dataPairs.reduce((acc, p) => acc + (p.value * p.weight), 0);
+                    let sumOfWeightsValue = dataPairs.reduce((acc, p) => acc + p.weight, 0);
+
+                    let explanation = `
+                    <div class="explanation-step"><b>Paso 1: Multiplicar cada dato por su peso.</b></div>
+                    <div class="code-block">${dataPairs.map(p => `${p.value} * ${p.weight}`).join('\n')}</div>
+                    <div class="explanation-step"><b>Paso 2: Sumar todos esos productos.</b></div>
+                    <div class="code-block">${productSumSteps} = ${formatNumber(sumOfProductsValue)}</div>
+                    <div class="explanation-step"><b>Paso 3: Sumar todos los pesos.</b></div>
+                    <div class="code-block">${dataPairs.map(p => p.weight).join(' + ')} = ${formatNumber(sumOfWeightsValue)}</div>
+                    <div class="explanation-step"><b>Paso 4: Dividir la suma de los productos por la suma de los pesos.</b></div>
+                    <div class="code-block">${formatNumber(sumOfProductsValue)} / ${formatNumber(sumOfWeightsValue)} = ${formatNumber(weightedMean)}</div>
+                    La <b>Media Ponderada</b> es un tipo de promedio que asigna un peso diferente a cada valor. Los pesos determinan la importancia relativa de cada dato.
+                    `;
+                    return explanation;
+                };
+
+                // Media Geométrica
+                const calculateGeometricMean = (arr) => {
+                    if (arr.length === 0) return NaN;
+                    // Geometric mean is typically for positive numbers.
+                    if (arr.some(num => num <= 0)) return NaN; 
+                    const product = arr.reduce((acc, val) => acc * val, 1);
+                    return Math.pow(product, 1 / arr.length);
+                };
+                const explainGeometricMean = (arr, originalData) => {
+                    if (arr.length === 0) return notCalculableExplanation("Media Geométrica", "No hay datos para calcular la media geométrica.");
+                    if (arr.some(num => num <= 0)) {
+                        return notCalculableExplanation("Media Geométrica", `
+                            <p>La Media Geométrica solo se puede calcular con **números positivos**.</p>
+                            <p>Se encontraron valores no positivos (cero o negativos) en tus datos: ${arr.filter(num => num <= 0).join(', ')}.</p>
+                        `);
+                    }
+
+                    const geometricMean = calculateGeometricMean(arr);
+                    let productStep = arr.join(' * ');
+                    let productValue = arr.reduce((acc, val) => acc * val, 1);
+
+                    let explanation = `
+                    <div class="explanation-step"><b>Paso 1: Multiplicar todos los datos entre sí.</b></div>
+                    <div class="code-block">${productStep} = ${formatNumber(productValue)}</div>
+                    <div class="explanation-step"><b>Paso 2: Calcular la raíz n-ésima de ese producto, donde 'n' es el número total de datos.</b></div>
+                    <div class="code-block">(${formatNumber(productValue)})^(1/${arr.length}) = ${formatNumber(geometricMean)}</div>
+                    La <b>Media Geométrica</b> es útil para conjuntos de datos que se relacionan multiplicativamente, como tasas de crecimiento o rendimientos. Requiere que todos los datos sean positivos.
+                    `;
+                    return explanation;
+                };
+
+                // Cuartiles (Helper for IQR)
+                const getQuartile = (arr, quartileNum) => {
+                    const sortedArr = [...arr].sort((a, b) => a - b);
+                    const n = sortedArr.length;
+                    
+                    if (n === 0) return NaN;
+
+                    let pos;
+                    if (quartileNum === 1) { // Q1 (25th percentile)
+                        pos = (n + 1) * 0.25;
+                    } else if (quartileNum === 3) { // Q3 (75th percentile)
+                        pos = (n + 1) * 0.75;
+                    } else { // Should not happen with valid quartileNum
+                        return NaN;
+                    }
+
+                    const integerPart = Math.floor(pos);
+                    const fractionalPart = pos - integerPart;
+
+                    if (integerPart === 0) { // Position less than 1, so it's the first element
+                        return sortedArr[0];
+                    } else if (integerPart >= n) { // Position greater than or equal to n, so it's the last element
+                        return sortedArr[n - 1];
+                    } else {
+                        // Interpolate between two values
+                        return sortedArr[integerPart - 1] + fractionalPart * (sortedArr[integerPart] - sortedArr[integerPart - 1]);
+                    }
+                };
+
+                // Rango Intercuartílico (IQR)
+                const calculateIQR = (arr) => {
+                    if (arr.length < 2) return NaN; // At least 2 data points for Q1, Q3 might be problematic for small sets
+                    const Q1 = getQuartile(arr, 1);
+                    const Q3 = getQuartile(arr, 3);
+                    return Q3 - Q1;
+                };
+                const explainIQR = (arr, originalData) => {
+                    if (arr.length < 4) { // IQR usually requires at least 4 data points for a meaningful calculation
+                        return notCalculableExplanation("Rango Intercuartílico (IQR)", "Se necesitan al menos 4 datos para calcular el Rango Intercuartílico (IQR) de manera significativa.");
+                    }
+                    
+                    const sortedArr = [...arr].sort((a, b) => a - b);
+                    const n = sortedArr.length;
+
+                    const Q1_pos = (n + 1) * 0.25;
+                    const Q3_pos = (n + 1) * 0.75;
+                    
+                    const Q1 = getQuartile(arr, 1);
+                    const Q3 = getQuartile(arr, 3);
+                    const iqr = Q3 - Q1;
+
+                    let explanation = `
+                    <div class="explanation-step"><b>Paso 1: Ordenar los datos de menor a mayor.</b></div>
+                    <div class="code-block">${sortedArr.join(' ')}</div>
+                    <div class="explanation-step"><b>Paso 2: Calcular el Primer Cuartil (Q1).</b></div>
+                    <p>Q1 es el valor por debajo del cual cae el 25% de los datos.</p>
+                    <p>La posición de Q1 se calcula como: (Número total de datos + 1) * 0.25 = (${n} + 1) * 0.25 = ${formatNumber(Q1_pos)}</p>
+                    <div class="code-block">Q1 = ${formatNumber(Q1)}</div>
+                    <div class="explanation-step"><b>Paso 3: Calcular el Tercer Cuartil (Q3).</b></div>
+                    <p>Q3 es el valor por debajo del cual cae el 75% de los datos.</p>
+                    <p>La posición de Q3 se calcula como: (Número total de datos + 1) * 0.75 = (${n} + 1) * 0.75 = ${formatNumber(Q3_pos)}</p>
+                    <div class="code-block">Q3 = ${formatNumber(Q3)}</div>
+                    <div class="explanation-step"><b>Paso 4: Calcular el Rango Intercuartílico (IQR).</b></div>
+                    <p>IQR = Q3 - Q1</p>
+                    <div class="code-block">${formatNumber(Q3)} - ${formatNumber(Q1)} = ${formatNumber(iqr)}</div>
+                    El <b>Rango Intercuartílico (IQR)</b> es la diferencia entre el tercer cuartil (Q3) y el primer cuartil (Q1). Mide la dispersión del 50% central de los datos, siendo menos sensible a valores atípicos que el rango.
+                    `;
+                    return explanation;
+                };
+
+
+                // --- Display Results ---
+                measuresArray.forEach(measure => {
+                    let result = NaN;
+                    let explanationHtml = '';
+                    let measureTitle = '';
+                    let measureIconClass = '';
+
+                    switch (measure) {
+                        case 'media-promedio':
+                            measureTitle = 'Media (Promedio)';
+                            result = calculateMean(numbers);
+                            explanationHtml = explainMean(numbers, originalDataString);
+                            measureIconClass = 'icon-mean';
+                            break;
+                        case 'mediana':
+                            measureTitle = 'Mediana';
+                            result = calculateMedian(numbers);
+                            explanationHtml = explainMedian(numbers, originalDataString);
+                            measureIconClass = 'icon-median';
+                            break;
+                        case 'moda':
+                            measureTitle = 'Moda';
+                            const modes = calculateMode(numbers);
+                            if (modes.length === 0) {
+                                result = '<span class="text-naranja-suave">No hay moda única</span>';
+                            } else {
+                                result = modes.map(formatNumber).join(', ');
+                            }
+                            explanationHtml = explainMode(numbers, originalDataString);
+                            measureIconClass = 'icon-mode';
+                            break;
+                        case 'rango':
+                            measureTitle = 'Rango';
+                            result = calculateRange(numbers);
+                            explanationHtml = explainRange(numbers, originalDataString);
+                            measureIconClass = 'icon-range';
+                            break;
+                        case 'varianza':
+                            measureTitle = 'Varianza';
+                            result = calculateVariance(numbers);
+                            explanationHtml = explainVariance(numbers, originalDataString);
+                            measureIconClass = 'icon-variance';
+                            break;
+                        case 'desviacion-estandar':
+                            measureTitle = 'Desviación Estándar';
+                            result = calculateStandardDeviation(numbers);
+                            explanationHtml = explainStandardDeviation(numbers, originalDataString);
+                            measureIconClass = 'icon-std-dev';
+                            break;
+                        case 'coeficiente-variacion':
+                            measureTitle = 'Coeficiente de Variación';
+                            result = calculateCoefficientOfVariation(numbers);
+                            if (!isNaN(result)) {
+                                result = formatNumber(result) + '%';
+                            }
+                            explanationHtml = explainCoefficientOfVariation(numbers, originalDataString);
+                            measureIconClass = 'icon-cv';
+                            break;
+                        case 'rango-intercuartilico':
+                            measureTitle = 'Rango Intercuartílico (IQR)';
+                            result = calculateIQR(numbers);
+                            explanationHtml = explainIQR(numbers, originalDataString);
+                            measureIconClass = 'icon-iqr';
+                            break;
+                        case 'media-ponderada':
+                            measureTitle = 'Media Ponderada';
+                            // For weighted mean, the `numbers` array is not directly used for calculation;
+                            // the explanation handles parsing `originalDataString` into pairs.
+                            // We set result to N/A initially and let the explanation function determine success/failure.
+                            explanationHtml = explainWeightedMean(numbers, originalDataString);
+                            // Attempt to calculate for display if explanation succeeded in parsing
+                            const tempPairs = [];
+                            originalDataString.split(/[, ]+/).forEach(pairStr => {
+                                const parts = pairStr.split(':');
+                                if (parts.length === 2) {
+                                    const value = Number(parts[0]);
+                                    const weight = Number(parts[1]);
+                                    if (!isNaN(value) && !isNaN(weight)) {
+                                        tempPairs.push({ value, weight });
+                                    }
+                                }
+                            });
+                            const calculatedWeightedMean = calculateWeightedMean(tempPairs);
+                            result = !isNaN(calculatedWeightedMean) ? formatNumber(calculatedWeightedMean) : '<span class="not-calculable-text">N/A</span>';
+                            measureIconClass = 'icon-mean'; // Using general mean icon for now
+                            break;
+                        case 'media-geometrica':
+                            measureTitle = 'Media Geométrica';
+                            result = calculateGeometricMean(numbers);
+                            explanationHtml = explainGeometricMean(numbers, originalDataString);
+                            measureIconClass = 'icon-mean'; // Using general mean icon for now
+                            break;
+                        default:
+                            measureTitle = measure;
+                            result = '<span class="not-calculable-text">N/A</span>';
+                            explanationHtml = `<p class="not-calculable-text">Cálculo para "${measure}" no implementado o no válido.</p>`;
+                    }
+
+                    const measureCard = document.createElement('div');
+                    measureCard.className = 'measure-card';
+                    measureCard.innerHTML = `
+                        <div class="measure-header">
+                            <div class="measure-icon ${measureIconClass}"></div>
+                            <h3 class="measure-title">${measureTitle}</h3>
+                        </div>
+                        <p class="measure-value">${result}</p>
+                        <div class="measure-explanation">
+                            ${formatMarkdownToHtml(explanationHtml)}
+                        </div>
+                    `;
+                    resultsDiv.appendChild(measureCard);
+                });
+                resultsContainer.appendChild(resultsDiv);
+
+            } else {
+                // Display error message if no numbers or no measures
+                const errorMessageDiv = document.createElement('div');
+                errorMessageDiv.className = 'error-message-box';
+                errorMessageDiv.innerHTML = `
+                    <p><b>No se pudieron realizar cálculos.</b></p>
+                    <p>Asegúrate de haber ingresado datos válidos (números separados por comas o espacios) y de haber seleccionado al menos una medida para calcular.</p>
+                `;
+                resultsContainer.classList.remove('hidden');
+                resultsContainer.appendChild(errorMessageDiv);
+            }
+        });
+    </script>
+</body>
+</html>

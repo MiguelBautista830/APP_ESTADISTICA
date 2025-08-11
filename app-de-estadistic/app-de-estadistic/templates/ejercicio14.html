@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicio 14 - Estadística</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <!-- MathJax para renderizar fórmulas LaTeX (mantenido del estilo anterior) -->
+    <script type="text/javascript" id="MathJax-script" async
+      src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+    </script>
+
+    <style>
+        /* Paleta de colores basada en tonos amarillos y naranjas */
+        :root {
+            --fondo-amarillo-claro: #FFFBEB;
+            --simbolo-fondo-amarillo: #FFF0BA; /* Amarillo muy claro para los símbolos */
+            --naranja-oscuro-titulo: #D2691E;
+            --texto-negro-carbon: #333;
+            --naranja-principal: #FF8C00;
+            --naranja-hover: #FF7F00;
+            --amarillo-secundario: #FFD700;
+            --amarillo-borde: #FFECB3;
+            --amarillo-claro-input: #FFF9C4;
+            --verde-exito: #8BC34A; /* Un verde amigable con la paleta cálida */
+            --rojo-error: red;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background-color: var(--fondo-amarillo-claro);
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+
+            /* Fondo con símbolos matemáticos en diagonal */
+            background-image: url("data:image/svg+xml,%3Csvg width='200' height='200' viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Ctext x='40' y='60' font-family='Inter, sans-serif' font-size='80' fill='%23FFF0BA' fill-opacity='0.4'%3E%2B%3C/text%3E%3Ctext x='140' y='160' font-family='Inter, sans-serif' font-size='80' fill='%23FFF0BA' fill-opacity='0.4'%3E%C3%97%3C/text%3E%3Ctext x='140' y='60' font-family='Inter, sans-serif' font-size='80' fill='%23FFF0BA' fill-opacity='0.4'%3E-%3C/text%3E%3Ctext x='40' y='160' font-family='Inter, sans-serif' font-size='80' fill='%23FFF0BA' fill-opacity='0.4'%3E%C3%B7%3C/text%3E%3C/svg%3E");
+            background-repeat: repeat;
+            background-size: 200px 200px;
+            transition: background-color 0.5s ease;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background: transparent; /* Fondo transparente */
+            border-radius: 0; /* Sin bordes redondeados */
+            padding: 2rem;
+            box-shadow: none; /* Sin sombra */
+            width: 100%;
+            text-align: left;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--naranja-oscuro-titulo);
+            font-weight: 900;
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        h2 {
+            text-align: center;
+            color: var(--naranja-oscuro-titulo);
+            font-weight: 700;
+            font-size: 1.8rem;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        p, li {
+            font-size: 1.1rem;
+            color: var(--texto-negro-carbon);
+            line-height: 1.6;
+            margin-bottom: 0.5rem;
+        }
+
+        code {
+            background: var(--amarillo-claro-input);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+
+        label {
+            display: block;
+            margin-top: 1.2rem;
+            font-weight: bold;
+            color: var(--texto-negro-carbon);
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 0.5rem;
+            margin-top: 0.4rem;
+            border-radius: 8px;
+            border: 1px solid var(--amarillo-borde);
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--naranja-principal);
+        }
+
+        .check-button {
+            margin-top: 1.5rem;
+            background: var(--naranja-principal);
+            color: white;
+            padding: 0.7rem 1.5rem;
+            font-size: 1rem;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+            font-weight: bold;
+        }
+
+        .check-button:hover {
+            background: var(--naranja-hover);
+            transform: translateY(-2px);
+        }
+
+        .result {
+            margin-top: 1.5rem;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .success {
+            color: var(--verde-exito);
+        }
+
+        .error {
+            color: var(--rojo-error);
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 3rem;
+            width: 100%;
+        }
+
+        .action-button {
+            text-decoration: none;
+            background: var(--amarillo-secundario);
+            color: var(--texto-negro-carbon);
+            padding: 0.7rem 1.5rem;
+            border-radius: 30px;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .action-button:hover {
+            background: var(--naranja-hover);
+            color: white;
+        }
+
+        .next-link-container {
+            display: none;
+            width: 100%;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Ejercicio 14: Rango intercuartílico</h1>
+        <p>Considera el conjunto de datos ordenado:</p>
+        <p><code>5, 7, 8, 12, 13, 14, 18, 21, 23, 25, 28, 31</code></p>
+
+        <ul>
+            <li>Calcula el cuartil 1 (Q1)</li>
+            <li>Calcula el cuartil 3 (Q3)</li>
+            <li>Calcula el rango intercuartílico (RIQ = Q3 - Q1)</li>
+        </ul>
+
+        <form id="exerciseForm">
+            <label for="q1">Q1:</label>
+            <input type="number" id="q1" step="0.1" required>
+
+            <label for="q3">Q3:</label>
+            <input type="number" id="q3" step="0.1" required>
+
+            <label for="riq">Rango intercuartílico:</label>
+            <input type="number" id="riq" step="0.1" required>
+
+            <button type="submit" class="check-button">Verificar respuestas</button>
+
+            <div class="result" id="result"></div>
+        </form>
+
+        <div class="nav-buttons">
+            <!-- Botón para ir al ejercicio anterior -->
+            <a href="/ejercicio3" class="action-button">← Anterior</a>
+
+            <!-- Contenedor del botón "Siguiente", se muestra al tener la respuesta correcta -->
+            <div class="next-link-container" id="nextLink">
+                <a href="/ejercicio15" class="action-button">Siguiente ejercicio →</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('exerciseForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const q1Correcto = 10;
+            const q3Correcto = 26.5;
+            const riqCorrecto = 16.5;
+
+            const q1 = parseFloat(document.getElementById('q1').value);
+            const q3 = parseFloat(document.getElementById('q3').value);
+            const riq = parseFloat(document.getElementById('riq').value);
+
+            const error = 0.5;
+
+            const okQ1 = Math.abs(q1 - q1Correcto) <= error;
+            const okQ3 = Math.abs(q3 - q3Correcto) <= error;
+            const okRiq = Math.abs(riq - riqCorrecto) <= error;
+
+            const resultDiv = document.getElementById('result');
+            const nextLink = document.getElementById('nextLink');
+
+            if (okQ1 && okQ3 && okRiq) {
+                resultDiv.innerHTML = '<span class="success">¡Correcto! Puedes pasar al siguiente ejercicio.</span>';
+                nextLink.style.display = 'block';
+            } else {
+                resultDiv.innerHTML = '<span class="error">Algunas respuestas son incorrectas. Revisa tus cálculos.</span>';
+                nextLink.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicio 21 - Datos Agrupados</title> 
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <!-- MathJax para renderizar fórmulas LaTeX -->
+    <script type="text/javascript" id="MathJax-script" async
+      src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+    </script>
+    <style>
+        /* Paleta de colores adaptada a tonos rojos y grises, con feedback verde/rojo */
+        :root {
+            --rojo-oscuro: #8B0000; /* Para títulos, botones principales */
+            --fondo-claro-rojo: #FFEEEE; /* Nuevo fondo rojo claro */
+            --simbolo-fondo-rojo: #FFCDD2; /* Rojo claro para los símbolos del fondo */
+            --rojo-accion: #FF4500; /* Para botones de acción, acentos */
+            --negro-carbon: #333333; /* Texto principal */
+            --rojo-error: #F44336; /* Rojo para mensajes de error */
+            --verde-exito: #4CAF50; /* Verde para mensajes de éxito */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--fondo-claro-rojo); /* Fondo base general: rojo claro */
+            color: var(--negro-carbon); /* Texto principal */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+            padding: 2rem; /* Añadir padding para espacios en pantallas pequeñas */
+            box-sizing: border-box; /* Incluir padding en el tamaño total */
+
+            /* --- Fondo con símbolos matemáticos en diagonal (rojo claro) --- */
+            background-image: url("data:image/svg+xml,%3Csvg width='200' height='200' viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Ctext x='40' y='60' font-family='Inter, sans-serif' font-size='80' fill='%23FFCDD2' fill-opacity='0.4'%3E%2B%3C/text%3E%3Ctext x='140' y='160' font-family='Inter, sans-serif' font-size='80' fill='%23FFCDD2' fill-opacity='0.4'%3E%C3%97%3C/text%3E%3Ctext x='140' y='60' font-family='Inter, sans-serif' font-size='80' fill='%23FFCDD2' fill-opacity='0.4'%3E-%3C/text%3E%3Ctext x='40' y='160' font-family='Inter, sans-serif' font-size='80' fill='%23FFCDD2' fill-opacity='0.4'%3E%C3%B7%3C/text%3E%3C/svg%3E");
+            background-repeat: repeat;
+            background-size: 200px 200px;
+            transition: background-color 0.5s ease; /* Transición para el color de fondo del body */
+        }
+
+        /* Clases para cambiar el color de fondo del body */
+        body.correct-answer {
+            background-color: var(--verde-exito);
+        }
+        body.incorrect-answer {
+            background-color: var(--rojo-error);
+        }
+
+        /* Contenedor principal para el contenido, ahora transparente y sin sombra */
+        .container {
+            background-color: transparent; /* Fondo transparente para que se vea el fondo de símbolos */
+            padding: 3rem;
+            border-radius: 1rem;
+            box-shadow: none; /* Sin sombra para eliminar el efecto de "cuadro" */
+            max-width: 800px;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+            text-align: left; /* Alineación de texto dentro del contenedor */
+        }
+
+        h1 {
+            color: var(--rojo-oscuro); /* Título principal en rojo oscuro */
+            font-weight: 900;
+            font-size: 3.5rem; /* TAMAÑO DEL TÍTULO AUMENTADO */
+            margin-bottom: 1.5rem;
+            text-align: center; /* Centrar el título del ejercicio */
+        }
+
+        h2 {
+            color: var(--rojo-oscuro);
+            font-weight: 700;
+            font-size: 1.8rem;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid var(--simbolo-fondo-rojo); /* Borde en tono de rojo claro */
+            padding-bottom: 0.5rem;
+        }
+
+        h3 {
+            color: var(--rojo-accion); /* Color de acento para subtítulos */
+            font-weight: 700;
+            font-size: 1.4rem;
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        p {
+            color: var(--negro-carbon);
+            margin-bottom: 1rem;
+            font-size: 1.15rem;
+            line-height: 1.6;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            background-color: white; /* Fondo blanco para la tabla */
+            border-radius: 0.5rem;
+            overflow: hidden; /* Para que los bordes redondeados funcionen con el overflow */
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 0.75rem;
+            text-align: center;
+            font-size: 1rem;
+        }
+
+        th {
+            background-color: var(--fondo-claro-rojo); /* Fondo de encabezado de tabla en rojo claro */
+            color: var(--negro-carbon);
+            font-weight: 700;
+        }
+
+        .input-group {
+            margin-top: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            width: 100%;
+        }
+        .input-group label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--negro-carbon);
+        }
+        input[type="number"] {
+            padding: 0.75rem;
+            border: 1px solid var(--simbolo-fondo-rojo); /* Borde del input en tono de rojo claro */
+            border-radius: 0.5rem;
+            font-size: 1.1rem;
+            width: 200px; /* Ancho fijo para el input de número */
+            text-align: center;
+            color: var(--negro-carbon);
+            background-color: white; /* Fondo blanco para el input */
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--rojo-accion); /* Color de foco en rojo de acción */
+            box-shadow: 0 0 0 3px rgba(255, 69, 0, 0.2);
+        }
+
+        .check-button {
+            background-color: var(--rojo-accion); /* Botón en rojo de acción */
+            color: white;
+            padding: 1rem 2.5rem;
+            border-radius: 0.75rem;
+            font-weight: 700;
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+            font-size: 1.1rem;
+            letter-spacing: 0.05em;
+            border: none;
+            cursor: pointer;
+        }
+        .check-button:hover {
+            background-color: #CC3700; /* Tono más oscuro de rojo de acción */
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 69, 0, 0.3);
+        }
+
+        .feedback-message {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            text-align: center;
+        }
+        .feedback-message.correct {
+            background-color: #E6F7E9; /* Verde muy claro */
+            color: var(--verde-exito);
+            border: 1px solid var(--verde-exito);
+        }
+        .feedback-message.incorrect {
+            background-color: #FEEBEB; /* Rojo muy claro */
+            color: var(--rojo-error);
+            border: 1px solid var(--rojo-error);
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 3rem;
+            width: 100%;
+        }
+
+        .action-button {
+            background-color: var(--rojo-oscuro); /* Botón principal en rojo oscuro */
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 700;
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 1rem;
+            letter-spacing: 0.02em;
+        }
+
+        .action-button:hover {
+            background-color: #660000; /* Tono más oscuro de rojo oscuro al pasar el ratón */
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(139, 0, 0, 0.2);
+        }
+
+        .action-button.secondary {
+            background-color: var(--rojo-accion); /* Botón secundario en rojo de acción */
+            color: white; /* Texto en blanco para el botón rojo de acción */
+        }
+
+        .action-button.secondary:hover {
+            background-color: #CC3700; /* Tono más oscuro de rojo de acción al pasar el ratón */
+            box-shadow: 0 4px 10px rgba(255, 69, 0, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Ejercicio 21: Datos Agrupados</h1>
+
+        <h3>📘 Estimación de Media y Desviación Estándar</h3>
+        <p>Una empresa encuestó a 100 empleados sobre su salario mensual (en USD), y los agrupó de la siguiente manera:</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Rango salarial (USD)</th>
+                    <th>Frecuencia</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>1000 - 1999</td><td>10</td></tr>
+                <tr><td>2000 - 2999</td><td>25</td></tr>
+                <tr><td>3000 - 3999</td><td>40</td></tr>
+                <tr><td>4000 - 4999</td><td>15</td></tr>
+                <tr><td>5000 - 5999</td><td>10</td></tr>
+            </tbody>
+        </table>
+
+        <p>a) Calcula la media estimada.</p>
+        <p>b) Calcula la desviación estándar estimada.</p>
+
+        <div class="answer-section">
+            <h3>Tu Respuesta</h3>
+            <p class="hint">Por favor, ingresa tus respuestas con <b>dos decimales</b>.</p>
+
+            <div class="input-group">
+                <label for="inputMedia">Media Estimada:</label>
+                <input type="number" id="inputMedia" step="0.01" placeholder="">
+            </div>
+            <div class="input-group">
+                <label for="inputDesviacionEstandar">Desviación Estándar Estimada:</label>
+                <input type="number" id="inputDesviacionEstandar" step="0.01" placeholder="">
+            </div>
+
+            <button class="check-button" onclick="checkAnswers()">Comprobar Respuestas</button>
+            <div id="feedback" class="feedback-message hidden"></div>
+        </div>
+
+        <div class="nav-buttons">
+            <!-- Botón "Anterior" -->
+            <a href="/practica" class="action-button">Anterior</a>
+
+            <!-- Botón "Siguiente" -->
+            <a href="/ejercicio22" class="action-button secondary">Siguiente</a>
+        </div>
+    </div>
+
+    <script>
+        // Función para redondear a dos decimales
+        const roundToTwoDecimals = (num) => {
+            return Math.round(num * 100) / 100;
+        };
+
+        // Datos del problema
+        const data = [
+            { range: '1000 - 1999', freq: 10, midpoint: 1499.5 },
+            { range: '2000 - 2999', freq: 25, midpoint: 2499.5 },
+            { range: '3000 - 3999', freq: 40, midpoint: 3499.5 },
+            { range: '4000 - 4999', freq: 15, midpoint: 4499.5 },
+            { range: '5000 - 5999', freq: 10, midpoint: 5499.5 }
+        ];
+
+        let correctMedia = NaN;
+        let correctDesviacionEstandar = NaN;
+
+        // Función para calcular la media estimada
+        const calculateEstimatedMean = (data) => {
+            let sum_fi_mi = 0;
+            let N = 0;
+            data.forEach(item => {
+                sum_fi_mi += item.freq * item.midpoint;
+                N += item.freq;
+            });
+            return roundToTwoDecimals(sum_fi_mi / N);
+        };
+
+        // Función para calcular la desviación estándar estimada
+        const calculateEstimatedStandardDeviation = (data, mean) => {
+            let sum_fi_mi_minus_mean_squared = 0;
+            let N = 0;
+            data.forEach(item => {
+                sum_fi_mi_minus_mean_squared += item.freq * Math.pow((item.midpoint - mean), 2);
+                N += item.freq;
+            });
+            // Para desviación estándar muestral (N-1 en el denominador)
+            if (N - 1 <= 0) return NaN; // Evitar división por cero
+            const variance = sum_fi_mi_minus_mean_squared / (N - 1);
+            return roundToTwoDecimals(Math.sqrt(variance));
+        };
+
+        // Inicializar las respuestas correctas al cargar la página
+        document.addEventListener('DOMContentLoaded', () => {
+            correctMedia = calculateEstimatedMean(data);
+            correctDesviacionEstandar = calculateEstimatedStandardDeviation(data, correctMedia);
+            console.log("Media Correcta:", correctMedia); // Para depuración
+            console.log("Desviación Estándar Correcta:", correctDesviacionEstandar); // Para depuración
+        });
+
+        // Función para comprobar las respuestas del usuario
+        function checkAnswers() {
+            let allCorrect = true;
+            const feedbackElement = document.getElementById('feedback');
+            const bodyElement = document.body;
+
+            // Reiniciar clases de feedback y bordes de inputs
+            bodyElement.classList.remove('correct-answer', 'incorrect-answer');
+            feedbackElement.classList.add('hidden');
+            feedbackElement.classList.remove('correct', 'incorrect');
+
+            const inputMedia = document.getElementById('inputMedia');
+            const inputDesviacionEstandar = document.getElementById('inputDesviacionEstandar');
+
+            inputMedia.style.borderColor = 'var(--simbolo-fondo-rojo)'; // Usar el nuevo color de borde
+            inputDesviacionEstandar.style.borderColor = 'var(--simbolo-fondo-rojo)'; // Usar el nuevo color de borde
+
+            const userMedia = roundToTwoDecimals(parseFloat(inputMedia.value));
+            const userDesviacionEstandar = roundToTwoDecimals(parseFloat(inputDesviacionEstandar.value));
+
+            // Comprobar Media
+            if (userMedia === correctMedia && !isNaN(userMedia)) {
+                inputMedia.style.borderColor = 'var(--verde-exito)';
+            } else {
+                inputMedia.style.borderColor = 'var(--rojo-error)';
+                allCorrect = false;
+            }
+
+            // Comprobar Desviación Estándar
+            if (userDesviacionEstandar === correctDesviacionEstandar && !isNaN(userDesviacionEstandar)) {
+                inputDesviacionEstandar.style.borderColor = 'var(--verde-exito)';
+            } else {
+                inputDesviacionEstandar.style.borderColor = 'var(--rojo-error)';
+                allCorrect = false;
+            }
+
+            if (allCorrect) {
+                feedbackElement.textContent = '¡Felicidades! Todas tus respuestas son correctas.';
+                feedbackElement.classList.add('correct');
+                bodyElement.classList.add('correct-answer');
+
+                setTimeout(() => {
+                    window.location.href = '/ejercicio22'; // Redirige al siguiente ejercicio
+                }, 2000); // 2 segundos
+            } else {
+                feedbackElement.textContent = 'Algunas respuestas son incorrectas. Por favor, revisa e inténtalo de nuevo.';
+                feedbackElement.classList.add('incorrect');
+                bodyElement.classList.add('incorrect-answer');
+
+                setTimeout(() => {
+                    bodyElement.classList.remove('incorrect-answer');
+                }, 5000); // 5 segundos
+            }
+            feedbackElement.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

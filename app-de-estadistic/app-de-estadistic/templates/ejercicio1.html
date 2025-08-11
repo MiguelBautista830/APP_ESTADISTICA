@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicio 1 - La Moda</title> 
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <!-- MathJax para renderizar fórmulas LaTeX (se mantiene por si se añaden ejercicios con fórmulas) -->
+    <script type="text/javascript" id="MathJax-script" async
+      src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+    </script>
+    <style>
+        /* Paleta de colores "Calm Analytics" adaptada a tonos verdes */
+        :root {
+            --verde-oscuro: #1A5246; /* Para títulos, botones principales */
+            --verde-claro: #A3D9B1; /* Para bordes, acentos */
+            --fondo-ejercicio: #E8F5E9; /* Fondo muy claro, casi blanco verdoso */
+            --simbolo-fondo: #C8E6C9; /* Verde claro para los símbolos del fondo */
+            --verde-lima: #8BC34A; /* Para botones de acción, acentos */
+            --negro-carbon: #333333; /* Texto principal */
+            --rojo-error: #F44336; /* Rojo para mensajes de error */
+            --verde-exito: #4CAF50; /* Verde para mensajes de éxito */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--fondo-ejercicio); /* Fondo base general verde claro */
+            color: var(--negro-carbon); /* Texto principal */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+            padding: 2rem; /* Añadir padding para espacios en pantallas pequeñas */
+            box-sizing: border-box; /* Incluir padding en el tamaño total */
+
+            /* --- Fondo con símbolos matemáticos en diagonal (adaptado a verde claro) --- */
+            background-image: url("data:image/svg+xml,%3Csvg width='200' height='200' viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Ctext x='40' y='60' font-family='Inter, sans-serif' font-size='80' fill='%23C8E6C9' fill-opacity='0.4'%3E%2B%3C/text%3E%3Ctext x='140' y='160' font-family='Inter, sans-serif' font-size='80' fill='%23C8E6C9' fill-opacity='0.4'%3E%C3%97%3C/text%3E%3Ctext x='140' y='60' font-family='Inter, sans-serif' font-size='80' fill='%23C8E6C9' fill-opacity='0.4'%3E-%3C/text%3E%3Ctext x='40' y='160' font-family='Inter, sans-serif' font-size='80' fill='%23C8E6C9' fill-opacity='0.4'%3E%C3%B7%3C/text%3E%3C/svg%3E");
+            background-repeat: repeat;
+            background-size: 200px 200px;
+            transition: background-color 0.5s ease; /* Transición para el color de fondo del body */
+        }
+
+        /* Clases para cambiar el color de fondo del body */
+        body.correct-answer {
+            background-color: var(--verde-exito);
+        }
+        body.incorrect-answer {
+            background-color: var(--rojo-error);
+        }
+
+        /* Contenedor principal para el contenido, ahora transparente y sin sombra */
+        .container {
+            background-color: transparent; /* Fondo transparente para que se vea el fondo de símbolos */
+            padding: 3rem;
+            border-radius: 1rem;
+            box-shadow: none; /* Sin sombra para eliminar el efecto de "cuadro" */
+            max-width: 800px;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+            text-align: left; /* Alineación de texto dentro del contenedor */
+        }
+
+        h1 {
+            color: var(--verde-oscuro); /* Título principal en verde oscuro */
+            font-weight: 900;
+            font-size: 1000 rem; /* TAMAÑO DEL TÍTULO AUMENTADO AÚN MÁS */
+            margin-bottom: 1.5rem;
+            text-align: center; /* Centrar el título del ejercicio */
+        }
+
+        h2 {
+            color: var(--verde-oscuro);
+            font-weight: 700;
+            font-size: 1.8rem;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid var(--verde-claro);
+            padding-bottom: 0.5rem;
+        }
+
+        h3 {
+            color: var(--verde-lima);
+            font-weight: 700;
+            font-size: 1.4rem;
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        p {
+            color: var(--negro-carbon);
+            margin-bottom: 1rem;
+            font-size: 1.15rem;
+            line-height: 1.6;
+        }
+
+        .chart-image {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 2rem auto; /* Centrar la imagen y darle margen */
+            border-radius: 0.75rem; /* Bordes redondeados para la imagen */
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1); /* Sombra para la imagen */
+        }
+
+        .input-group {
+            margin-top: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            width: 100%;
+        }
+        .input-group label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--negro-carbon);
+        }
+        input[type="number"] {
+            padding: 0.75rem;
+            border: 1px solid var(--verde-claro); /* Borde del input con verde claro */
+            border-radius: 0.5rem;
+            font-size: 1.1rem;
+            width: 150px; /* Ancho fijo para el input de número */
+            text-align: center;
+            color: var(--negro-carbon);
+            background-color: var(--fondo-ejercicio); /* Fondo del input con el mismo verde claro del body */
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--verde-lima);
+            box-shadow: 0 0 0 3px rgba(139, 195, 74, 0.2);
+        }
+
+        .check-button {
+            background-color: var(--verde-lima);
+            color: var(--negro-carbon);
+            padding: 1rem 2.5rem;
+            border-radius: 0.75rem;
+            font-weight: 700;
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+            font-size: 1.1rem;
+            letter-spacing: 0.05em;
+            border: none;
+            cursor: pointer;
+        }
+        .check-button:hover {
+            background-color: #72a53a;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(139, 195, 74, 0.3);
+        }
+
+        .feedback-message {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            text-align: center;
+        }
+        .feedback-message.correct {
+            background-color: #E6F7E9; /* Verde muy claro */
+            color: var(--verde-exito);
+            border: 1px solid var(--verde-exito);
+        }
+        .feedback-message.incorrect {
+            background-color: #FEEBEB; /* Rojo muy claro */
+            color: var(--rojo-error);
+            border: 1px solid var(--rojo-error);
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 3rem;
+            width: 100%;
+        }
+
+        .action-button {
+            background-color: var(--verde-oscuro); /* Botón principal en verde oscuro */
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 700;
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 1rem;
+            letter-spacing: 0.02em;
+        }
+
+        .action-button:hover {
+            background-color: #123e36; /* Tono más oscuro de verde oscuro al pasar el ratón */
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(26, 82, 70, 0.2);
+        }
+
+        .action-button.secondary {
+            background-color: var(--verde-lima); /* Botón secundario en verde lima */
+            color: var(--negro-carbon); /* Texto en negro para el botón verde lima */
+        }
+
+        .action-button.secondary:hover {
+            background-color: #72a53a; /* Tono más oscuro de verde lima al pasar el ratón */
+            box-shadow: 0 4px 10px rgba(139, 195, 74, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Ejercicio 1: ¡Encuentra la Moda!</h1>
+
+        <h3>📘 Nivel 1: Fácil</h3>
+        <p>¡Hola! Tu misión en esta actividad es observar la siguiente gráfica de barras y determinar cuál es la "moda".</p>
+        <p>Recuerda que la "moda" es el valor que aparece con mayor frecuencia en un conjunto de datos. En una gráfica de barras, esto se traduce en la barra más alta.</p>
+        
+        <div class="chart-container">
+            <!-- La imagen se carga desde la carpeta 'static' -->
+            <img id="barChart" class="chart-image" alt="Gráfica de Barras con datos de ejemplo" 
+                 src="/static/bar_chart.png" 
+                 onerror="this.onerror=null;this.src='https://placehold.co/400x300/C8E6C9/1A5246?text=Gráfica+no+cargada';"
+            >
+        </div>
+
+        <div class="input-group">
+            <label for="userAnswer">¿Cuál es la moda de la gráfica?</label>
+            <input type="number" id="userAnswer" placeholder="Introduce un número">
+            <button class="check-button" onclick="checkAnswer()">Comprobar Respuesta</button>
+        </div>
+
+        <div id="feedback" class="feedback-message hidden"></div>
+
+        <div class="nav-buttons">
+            <!-- Botón "Anterior" -->
+            <a href="/practica" class="action-button">Anterior</a>
+            
+            <!-- Botón "Siguiente" -->
+            <a href="/ejercicio2" class="action-button secondary">Siguiente</a>
+        </div>
+    </div>
+
+    <script>
+        // La moda de la gráfica es 5 (categoría con mayor frecuencia)
+        const correctAnswer = 5; 
+
+        function checkAnswer() {
+            const userAnswer = parseInt(document.getElementById('userAnswer').value);
+            const feedbackElement = document.getElementById('feedback');
+            const bodyElement = document.body; // Obtener el elemento body
+
+            // Reiniciar las clases de color de fondo del body y ocultar el mensaje
+            bodyElement.classList.remove('correct-answer', 'incorrect-answer');
+            feedbackElement.classList.add('hidden');
+            feedbackElement.classList.remove('correct', 'incorrect'); // Limpiar clases de feedback
+
+            // Reiniciar el borde del input
+            const inputElement = document.getElementById('userAnswer');
+            inputElement.style.borderColor = 'var(--verde-claro)'; // Usar el color de borde normal
+
+            if (userAnswer === correctAnswer) {
+                feedbackElement.textContent = "¡Correcto! Has identificado correctamente la moda.";
+                feedbackElement.classList.add('correct');
+                bodyElement.classList.add('correct-answer'); // Poner el body verde
+                
+                // Redirigir a la siguiente página después de 2 segundos
+                setTimeout(() => {
+                    window.location.href = '/ejercicio2'; // Redirige a ejercicio2.html
+                }, 2000); // 2000 milisegundos = 2 segundos
+            } else {
+                feedbackElement.textContent = `Tu respuesta es incorrecta. Por favor, revisa e inténtalo de nuevo.`; // No se da la respuesta
+                feedbackElement.classList.add('incorrect');
+                bodyElement.classList.add('incorrect-answer'); // Poner el body rojo
+                inputElement.style.borderColor = 'var(--rojo-error)'; // Marcar el input en rojo
+
+                // El color rojo dura 5 segundos, luego vuelve al color de fondo original
+                setTimeout(() => {
+                    bodyElement.classList.remove('incorrect-answer');
+                    // Puedes añadir aquí una clase para una transición suave de vuelta si lo deseas
+                }, 5000); // 5000 milisegundos = 5 segundos
+            }
+            feedbackElement.classList.remove('hidden'); // Mostrar el mensaje de feedback
+        }
+    </script>
+</body>
+</html>

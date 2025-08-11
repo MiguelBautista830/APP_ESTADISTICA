@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Actividad de Estadística: Mediana con Ordenación</title>
+
+    <!-- Enlace a la CDN de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Enlace a la fuente Inter de Google Fonts para un aspecto moderno y legible -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <!-- MathJax para renderizar fórmulas LaTeX (si se necesitan) -->
+    <script type="text/javascript" id="MathJax-script" async
+      src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+    </script>
+
+    <style>
+        /* Paleta de colores consistente con los ejercicios anteriores */
+        :root {
+            --fondo-verde-claro: #E8F5E9; /* Verde muy claro */
+            --simbolo-fondo-verde: #C8E6C9; /* Verde más claro para los símbolos */
+            --verde-oscuro-titulo: #2E7D32; /* Verde oscuro para títulos */
+            --texto-negro-carbon: #333;
+            --verde-principal: #4CAF50; /* Verde vibrante para botones y bordes */
+            --verde-hover: #43A047; /* Verde más oscuro al pasar el ratón */
+            --verde-exito: #66BB6A; /* Un verde amigable para mensajes de éxito */
+            --rojo-error: #D32F2F; /* Rojo para mensajes de error */
+            --fondo-blanco: #FFFFFF;
+            --sombra-suave: rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background-color: var(--fondo-verde-claro);
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+
+            /* Fondo con símbolos matemáticos en diagonal para un toque visual */
+            background-image: url("data:image/svg+xml,%3Csvg width='200' height='200' viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Ctext x='40' y='60' font-family='Inter, sans-serif' font-size='80' fill='%23C8E6C9' fill-opacity='0.4'%3E%2B%3C/text%3E%3Ctext x='140' y='160' font-family='Inter, sans-serif' font-size='80' fill='%23C8E6C9' fill-opacity='0.4'%3E%C3%97%3C/text%3E%3Ctext x='140' y='60' font-family='Inter, sans-serif' font-size='80' fill='%23C8E6C9' fill-opacity='0.4'%3E-%3C/text%3E%3Ctext x='40' y='160' font-family='Inter, sans-serif' font-size='80' fill='%23C8E6C9' fill-opacity='0.4'%3E%C3%B7%3C/text%3E%3C/svg%3E");
+            background-repeat: repeat;
+            background-size: 200px 200px;
+        }
+
+        /* Contenedor principal para centrar y dar un aspecto más limpio */
+        .container-wrapper {
+            max-width: 700px;
+            margin: auto;
+            background: transparent;
+            padding: 2rem;
+            box-shadow: none;
+            width: 100%;
+            text-align: left;
+        }
+
+        /* Estilos para animar los botones al pasar el ratón */
+        .input-section button:hover, .feedback-buttons button:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen p-8 box-border">
+    <div class="container-wrapper">
+        <!-- Botón de regreso a la página principal -->
+        <button class="text-xl font-bold p-2 bg-transparent border-none cursor-pointer absolute top-4 left-4" onclick="window.location.href='index.html'">x</button>
+
+        <!-- Encabezado de navegación -->
+        <header class="w-full p-3 bg-[var(--verde-principal)] text-white rounded-lg mb-6 font-bold text-center">
+            <p>Nivel 9: Fácil</p>
+        </header>
+
+        <main class="text-center">
+            <h1 class="text-[var(--verde-oscuro-titulo)] font-black text-2xl md:text-3xl lg:text-4xl mb-6">Actividad de Estadística: ¡Mediana (ordenando)!</h1>
+            <p class="text-lg text-[var(--texto-negro-carbon)] leading-relaxed mb-4">
+                Primero <strong>ordena</strong> estos datos de menor a mayor y luego calcula la <strong>mediana</strong>.
+            </p>
+            <div class="bg-[var(--fondo-blanco)] p-6 md:p-8 rounded-xl shadow-lg mb-6 border-2 border-[var(--verde-principal)]">
+                <p class="text-lg font-bold text-[var(--verde-oscuro-titulo)]">Datos originales:</p>
+                <p class="data-list text-2xl font-bold text-[var(--verde-oscuro-titulo)] mt-2 tracking-widest" id="dataSetDisplay"></p>
+            </div>
+            <div class="input-section mt-5 flex flex-col items-center gap-4">
+                <label for="sortedInput" class="text-lg font-bold text-[var(--texto-negro-carbon)]">¿Cuál es la mediana tras ordenar?</label>
+                <input type="number" id="sortedInput" placeholder="Introduce tu respuesta" class="p-2 border-2 border-[var(--verde-principal)] rounded-lg text-lg text-center w-36 transition-all duration-300 focus:outline-none focus:border-[var(--verde-hover)]">
+                <button onclick="checkAnswer()" class="bg-[var(--verde-principal)] text-white px-6 py-3 border-none rounded-full text-lg cursor-pointer transition-all duration-300 font-bold shadow-md hover:bg-[var(--verde-hover)] hover:transform hover:-translate-y-1">Comprobar Respuesta</button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Contenedor del feedback (modal) -->
+    <div id="feedbackOverlay" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[1000] invisible opacity-0 transition-all duration-300">
+        <div id="feedbackBox" class="bg-[var(--fondo-blanco)] p-8 rounded-xl shadow-2xl text-center max-w-xl w-11/12 border-2 border-solid relative">
+            <h2 id="feedbackTitle" class="text-3xl font-extrabold mb-4"></h2>
+            <p id="feedbackMessage" class="text-xl leading-relaxed mb-6"></p>
+            <div class="feedback-buttons flex flex-wrap justify-center gap-4 mt-6">
+                <button class="bg-[var(--verde-principal)] text-white px-6 py-3 border-none rounded-full text-lg cursor-pointer transition-all duration-300 font-bold shadow-md" onclick="hideFeedback()">Cerrar</button>
+                <button class="bg-[var(--verde-principal)] text-white px-6 py-3 border-none rounded-full text-lg cursor-pointer transition-all duration-300 font-bold shadow-md" onclick="window.location.href='index.html'">Volver a los niveles</button>
+                <button class="bg-[var(--verde-principal)] text-white px-6 py-3 border-none rounded-full text-lg cursor-pointer transition-all duration-300 font-bold shadow-md" onclick="window.location.href='nivel8.html'">Nivel anterior</button>
+                <button class="bg-[var(--verde-principal)] text-white px-6 py-3 border-none rounded-full text-lg cursor-pointer transition-all duration-300 font-bold shadow-md" onclick="window.location.href='nivel10.html'">Siguiente Nivel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Conjunto de datos a utilizar
+        const dataSet = [14, 2, 9, 7, 5, 11]; 
+
+        // Mostrar el conjunto de datos original en la interfaz
+        document.getElementById('dataSetDisplay').textContent = dataSet.join(', ');
+
+        /**
+         * Calcula la mediana de un array de números.
+         * @param {Array<number>} arr - El array de números.
+         * @returns {number} La mediana del array.
+         */
+        function medianSorted(arr) {
+            // Crear una copia del array y ordenarlo de forma ascendente
+            const sorted = [...arr].sort((a, b) => a - b);
+            const mid = Math.floor(sorted.length / 2);
+
+            // Si el número de elementos es impar, la mediana es el valor central
+            // Si el número de elementos es par, la mediana es el promedio de los dos valores centrales
+            return sorted.length % 2 !== 0
+                ? sorted[mid]
+                : (sorted[mid - 1] + sorted[mid]) / 2;
+        }
+
+        const correctMedian = medianSorted(dataSet);
+
+        /**
+         * Comprueba la respuesta del usuario y muestra el feedback.
+         */
+        function checkAnswer() {
+            const userAnswer = parseFloat(document.getElementById('sortedInput').value);
+            const feedbackOverlay = document.getElementById('feedbackOverlay');
+            const feedbackBox = document.getElementById('feedbackBox');
+            const feedbackTitle = document.getElementById('feedbackTitle');
+            const feedbackMessage = document.getElementById('feedbackMessage');
+
+            // Reiniciar clases para un nuevo intento
+            feedbackBox.className = 'feedback-box';
+            feedbackTitle.className = 'feedback-title';
+
+            // Usamos una pequeña tolerancia para comparar números flotantes
+            if (Math.abs(userAnswer - correctMedian) < 0.001) {
+                feedbackTitle.textContent = "¡Correcto!";
+                feedbackTitle.classList.add('correct');
+                const sortedData = [...dataSet].sort((a,b)=>a-b);
+                feedbackMessage.innerHTML = `¡Excelente! Tras ordenar los datos (${sortedData.join(', ')}), los dos valores centrales son ${sortedData[2]} y ${sortedData[3]}, y la mediana es su promedio: <strong>${correctMedian}</strong>.`;
+                feedbackBox.classList.add('correct');
+            } else {
+                feedbackTitle.textContent = "¡Incorrecto!";
+                feedbackTitle.classList.add('incorrect');
+                const sortedData = [...dataSet].sort((a,b)=>a-b);
+                feedbackMessage.innerHTML = `Respuesta incorrecta. Recuerda ordenar primero los datos (${dataSet.join(', ')} → ${sortedData.join(', ')}). Luego, como hay un número par de elementos, la mediana es el promedio de los dos valores centrales. El resultado correcto es <strong>${correctMedian}</strong>.`;
+                feedbackBox.classList.add('incorrect');
+            }
+            feedbackOverlay.classList.add('show');
+        }
+
+        /**
+         * Oculta el modal de feedback.
+         */
+        function hideFeedback() {
+            document.getElementById('feedbackOverlay').classList.remove('show');
+            document.getElementById('sortedInput').value = '';
+        }
+    </script>
+</body>
+</html>

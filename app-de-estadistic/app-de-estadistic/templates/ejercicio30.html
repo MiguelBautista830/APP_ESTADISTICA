@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicio 30 - Tendencia Central</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <!-- MathJax para renderizar fórmulas LaTeX (se mantiene por si se añaden ejercicios con fórmulas) -->
+    <script type="text/javascript" id="MathJax-script" async
+      src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+    </script>
+    <style>
+        /* Paleta de colores adaptada a tonos rojos y grises, con feedback verde/rojo */
+        :root {
+            --rojo-oscuro: #8B0000; /* Para títulos, botones principales */
+            --fondo-claro-rojo: #FFEEEE; /* Fondo rojo claro */
+            --simbolo-fondo-rojo: #FFCDD2; /* Rojo claro para los símbolos del fondo */
+            --rojo-accion: #FF4500; /* Para botones de acción, acentos */
+            --negro-carbon: #333333; /* Texto principal */
+            --rojo-error: #F44336; /* Rojo para mensajes de error */
+            --verde-exito: #4CAF50; /* Verde para mensajes de éxito */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--fondo-claro-rojo); /* Fondo base general: rojo claro */
+            color: var(--negro-carbon); /* Texto principal */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+            padding: 2rem; /* Añadir padding para espacios en pantallas pequeñas */
+            box-sizing: border-box; /* Incluir padding en el tamaño total */
+
+            /* --- Fondo con símbolos matemáticos en diagonal (rojo claro) --- */
+            background-image: url("data:image/svg+xml,%3Csvg width='200' height='200' viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Ctext x='40' y='60' font-family='Inter, sans-serif' font-size='80' fill='%23FFCDD2' fill-opacity='0.4'%3E%2B%3C/text%3E%3Ctext x='140' y='160' font-family='Inter, sans-serif' font-size='80' fill='%23FFCDD2' fill-opacity='0.4'%3E%C3%97%3C/text%3E%3Ctext x='140' y='60' font-family='Inter, sans-serif' font-size='80' fill='%23FFCDD2' fill-opacity='0.4'%3E-%3C/text%3E%3Ctext x='40' y='160' font-family='Inter, sans-serif' font-size='80' fill='%23FFCDD2' fill-opacity='0.4'%3E%C3%B7%3C/text%3E%3C/svg%3E");
+            background-repeat: repeat;
+            background-size: 200px 200px;
+            transition: background-color 0.5s ease; /* Transición para el color de fondo del body */
+        }
+
+        /* Clases para cambiar el color de fondo del body */
+        body.correct-answer {
+            background-color: var(--verde-exito);
+        }
+        body.incorrect-answer {
+            background-color: var(--rojo-error);
+        }
+
+        /* Contenedor principal para el contenido, ahora transparente y sin sombra */
+        .container {
+            background-color: transparent; /* Fondo transparente para que se vea el fondo de símbolos */
+            padding: 3rem;
+            border-radius: 1rem;
+            box-shadow: none; /* Sin sombra para eliminar el efecto de "cuadro" */
+            max-width: 800px;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+            text-align: left; /* Alineación de texto dentro del contenedor */
+        }
+
+        h1 {
+            color: var(--rojo-oscuro); /* Título principal en rojo oscuro */
+            font-weight: 900;
+            font-size: 3.5rem; /* TAMAÑO DEL TÍTULO AUMENTADO */
+            margin-bottom: 1.5rem;
+            text-align: center; /* Centrar el título del ejercicio */
+        }
+
+        h2 {
+            color: var(--rojo-oscuro);
+            font-weight: 700;
+            font-size: 1.8rem;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid var(--simbolo-fondo-rojo); /* Borde en tono de rojo claro */
+            padding-bottom: 0.5rem;
+        }
+
+        h3 {
+            color: var(--rojo-accion); /* Color de acento para subtítulos */
+            font-weight: 700;
+            font-size: 1.4rem;
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        p {
+            color: var(--negro-carbon);
+            margin-bottom: 1rem;
+            font-size: 1.15rem;
+            line-height: 1.6;
+        }
+
+        .data-list {
+            background-color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            margin-bottom: 2rem;
+            border: 1px dashed var(--simbolo-fondo-rojo);
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--rojo-oscuro);
+            text-align: center;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        .data-table th, .data-table td {
+            border: 1px solid var(--simbolo-fondo-rojo);
+            padding: 0.75rem;
+            text-align: center;
+        }
+        .data-table th {
+            background-color: var(--simbolo-fondo-rojo);
+            color: var(--rojo-oscuro);
+            font-weight: bold;
+        }
+
+        .input-group {
+            margin-top: 1.5rem; /* Ajustado para estar más cerca de la pregunta */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem; /* Espacio entre label e input */
+            width: 100%;
+        }
+        .input-group label {
+            font-weight: 600;
+            margin-bottom: 0.25rem; /* Menos espacio */
+            color: var(--negro-carbon);
+            text-align: center; /* Centrar label */
+        }
+        input[type="number"],
+        input[type="text"] {
+            padding: 0.75rem;
+            border: 1px solid var(--simbolo-fondo-rojo); /* Borde del input en tono de rojo claro */
+            border-radius: 0.5rem;
+            font-size: 1.1rem;
+            width: 100%; /* Ancho completo */
+            max-width: 300px; /* Ancho máximo para inputs */
+            text-align: center;
+            color: var(--negro-carbon);
+            background-color: white; /* Fondo blanco para el input */
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        input[type="number"]:focus,
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--rojo-accion); /* Color de foco en rojo de acción */
+            box-shadow: 0 0 0 3px rgba(255, 69, 0, 0.2);
+        }
+        textarea {
+            padding: 0.75rem;
+            border: 1px solid var(--simbolo-fondo-rojo);
+            border-radius: 0.5rem;
+            font-size: 1.1rem;
+            width: 100%;
+            max-width: 600px; /* Ancho máximo para textarea */
+            min-height: 100px; /* Altura mínima */
+            color: var(--negro-carbon);
+            background-color: white;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            resize: vertical; /* Permitir redimensionar verticalmente */
+        }
+        textarea:focus {
+            outline: none;
+            border-color: var(--rojo-accion);
+            box-shadow: 0 0 0 3px rgba(255, 69, 0, 0.2);
+        }
+
+        .check-button {
+            background-color: var(--rojo-accion); /* Botón en rojo de acción */
+            color: white;
+            padding: 1rem 2.5rem;
+            border-radius: 0.75rem;
+            font-weight: 700;
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+            font-size: 1.1rem;
+            letter-spacing: 0.05em;
+            border: none;
+            cursor: pointer;
+        }
+        .check-button:hover {
+            background-color: #CC3700; /* Tono más oscuro de rojo de acción */
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 69, 0, 0.3);
+        }
+
+        .feedback-message {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            text-align: center;
+        }
+        .feedback-message.correct {
+            background-color: #E6F7E9; /* Verde muy claro */
+            color: var(--verde-exito);
+            border: 1px solid var(--verde-exito);
+        }
+        .feedback-message.incorrect {
+            background-color: #FEEBEB; /* Rojo muy claro */
+            color: var(--rojo-error);
+            border: 1px solid var(--rojo-error);
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 3rem;
+            width: 100%;
+        }
+
+        .act

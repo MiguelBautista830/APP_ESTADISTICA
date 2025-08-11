@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sección de Práctica - Mathos AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* Paleta de colores "Calm Analytics" proporcionada por el usuario */
+        :root {
+            --azul-petroleo: #2364AA;
+            --celeste-claro: #73BFB8;
+            --gris-claro: #F5F5F5;
+            --gris-medio: #C5C6C7; /* Usado para la opacidad de los símbolos */
+            --naranja-suave: #FFA630;
+            --negro-carbon: #333333;
+
+            /* Colores para las cajas de ejercicios (se mantienen los colores originales para las cajas) */
+            --box-green-bg: #A3D9B1; /* Verde claro para las primeras 10 */
+            --box-green-border: #6BBF8C;
+            --box-green-text: #1A5246;
+
+            --box-yellow-bg: #FFEB3B; /* Amarillo para las siguientes 10 */
+            --box-yellow-border: #FFD600;
+            --box-yellow-text: #333333;
+
+            --box-red-bg: #FFCDD2; /* Rojo claro para las últimas 10 */
+            --box-red-border: #EF9A9A;
+            --box-red-text: #B71C1C;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--gris-claro); /* Fondo base general: gris claro */
+            color: var(--negro-carbon); /* Texto principal */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+            padding: 2rem;
+            box-sizing: border-box;
+
+            /* --- Fondo con símbolos matemáticos en diagonal --- */
+            background-image: url("data:image/svg+xml,%3Csvg width='200' height='200' viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Ctext x='40' y='60' font-family='Inter, sans-serif' font-size='80' fill='%23C5C6C7' fill-opacity='0.2'%3E%2B%3C/text%3E%3Ctext x='140' y='160' font-family='Inter, sans-serif' font-size='80' fill='%23C5C6C7' fill-opacity='0.2'%3E%C3%97%3C/text%3E%3Ctext x='140' y='60' font-family='Inter, sans-serif' font-size='80' fill='%23C5C6C7' fill-opacity='0.2'%3E-%3C/text%3E%3Ctext x='40' y='160' font-family='Inter, sans-serif' font-size='80' fill='%23C5C6C7' fill-opacity='0.2'%3E%C3%B7%3C/text%3E%3C/svg%3E");
+            background-repeat: repeat;
+            background-size: 200px 200px;
+        }
+
+        /* Contenedor principal para el contenido, transparente y sin sombra */
+        .container {
+            background-color: transparent; /* Fondo transparente para que se vea el fondo de símbolos */
+            padding: 3rem;
+            border-radius: 1rem; /* Se mantiene el radio para la forma general del contenido */
+            box-shadow: none; /* Sin sombra para eliminar el efecto de "cuadro" */
+            border: none; /* Sin borde */
+            max-width: 1000px; /* Aumentado para acomodar más cajas */
+            width: 100%;
+            position: relative;
+            z-index: 1;
+            text-align: center; /* Centrar el contenido dentro del contenedor */
+        }
+
+        h1 {
+            color: var(--azul-petroleo); /* Título en azul petróleo */
+            font-weight: 900;
+            font-size: 4.5rem; /* Título más grande */
+            margin-bottom: 1.5rem;
+            line-height: 1.1;
+        }
+        p {
+            color: var(--negro-carbon);
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        /* Estilos para la cuadrícula de ejercicios */
+        .exercise-grid {
+            display: grid;
+            /* La definición de columnas ahora se gestiona principalmente con clases de Tailwind */
+            gap: 1.5rem; /* Espacio entre las cajas */
+            width: 100%;
+            margin-top: 2rem;
+            justify-content: center; /* Centrar las cajas en la cuadrícula */
+        }
+
+        /* Estilos base para cada caja de ejercicio */
+        .exercise-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            border: 2px solid; /* El color del borde se definirá por la clase de color */
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.2rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .exercise-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        /* Clases de color para las cajas */
+        .box-green {
+            background-color: var(--box-green-bg);
+            border-color: var(--box-green-border);
+            color: var(--box-green-text);
+        }
+        .box-yellow {
+            background-color: var(--box-yellow-bg);
+            border-color: var(--box-yellow-border);
+            color: var(--box-yellow-text);
+        }
+        .box-red {
+            background-color: var(--box-red-bg);
+            border-color: var(--box-red-border);
+            color: var(--box-red-text);
+        }
+
+        /* Estilos para el botón de regreso */
+        .return-button {
+            background-color: var(--azul-petroleo); /* Botón en azul petróleo */
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 700;
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 2rem; /* Espacio superior */
+            font-size: 1rem;
+            letter-spacing: 0.02em;
+            border: none;
+            cursor: pointer;
+        }
+        .return-button:hover {
+            background-color: #1a4b7a; /* Tono más oscuro de azul petróleo al pasar el ratón */
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(35, 100, 170, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Sección de Práctica</h1>
+        <p>Aquí podrás poner a prueba tus conocimientos de estadística con una serie de ejercicios. ¡Selecciona un ejercicio para comenzar!</p>
+        <p>recomendacion: haz el orden de los niveles que son de facil a dificiles</p>
+
+        <div id="exerciseBoxes" class="exercise-grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6">
+            <!-- Las cajas de ejercicios se generarán aquí con JavaScript -->
+        </div>
+
+        <!-- Botón para volver a la página principal o anterior, si aplica -->
+        <a href="/" class="return-button">Volver al Inicio</a>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const exerciseGrid = document.getElementById('exerciseBoxes');
+
+            for (let i = 1; i <= 30; i++) {
+                const box = document.createElement('a');
+                box.href = `/ejercicio${i}`; // Enlace a ejercicioX.html
+                box.classList.add('exercise-box');
+                box.textContent = `Ejercicio ${i}`;
+
+                if (i <= 10) {
+                    box.classList.add('box-green');
+                } else if (i <= 20) {
+                    box.classList.add('box-yellow');
+                } else {
+                    box.classList.add('box-red');
+                }
+                exerciseGrid.appendChild(box);
+            }
+        });
+    </script>
+</body>
+</html>

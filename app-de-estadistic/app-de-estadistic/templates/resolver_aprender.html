@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resolver y Aprender</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* Paleta de colores "Calm Analytics" */
+        :root {
+            --azul-petroleo: #2364AA;
+            --celeste-claro: #73BFB8;
+            --gris-claro: #F5F5F5;
+            --gris-medio: #C5C6C7; /* Usado para la opacidad de los símbolos */
+            --naranja-suave: #FFA630;
+            --negro-carbon: #333333;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif; /* Aplica la fuente Inter */
+            background-color: var(--gris-claro); /* Fondo base: gris claro */
+            color: var(--negro-carbon); /* Color de texto principal por defecto */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+            padding: 2rem;
+
+            /* --- Fondo con símbolos matemáticos en diagonal --- */
+            background-image: url("data:image/svg+xml,%3Csvg width='200' height='200' viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Ctext x='40' y='60' font-family='Inter, sans-serif' font-size='80' fill='%23C5C6C7' fill-opacity='0.2'%3E%2B%3C/text%3E%3Ctext x='140' y='160' font-family='Inter, sans-serif' font-size='80' fill='%23C5C6C7' fill-opacity='0.2'%3E%C3%97%3C/text%3E%3Ctext x='140' y='60' font-family='Inter, sans-serif' font-size='80' fill='%23C5C6C7' fill-opacity='0.2'%3E-%3C/text%3E%3Ctext x='40' y='160' font-family='Inter, sans-serif' font-size='80' fill='%23C5C6C7' fill-opacity='0.2'%3E%C3%B7%3C/text%3E%3C/svg%3E");
+            background-repeat: repeat;
+            background-size: 200px 200px;
+        }
+
+        /* Contenedor principal para el contenido, SIN fondo ni sombra para fusionarse con el body */
+        .main-content-wrapper {
+            max-width: 600px;
+            width: 100%;
+            padding: 2rem; /* Mantener padding para el contenido */
+            margin-bottom: 2rem; /* Espacio antes de los botones de abajo */
+            position: relative; /* Asegura que esté por encima del fondo */
+            z-index: 1;
+            display: flex; /* Para centrar el contenido dentro de este wrapper */
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        h1 {
+            color: var(--azul-petroleo); /* Azul petróleo para el título principal */
+            font-weight: 900;
+            margin-bottom: 1.5rem;
+            font-size: 3rem;
+            line-height: 1.2;
+        }
+
+        h2 {
+            color: var(--naranja-suave); /* Naranja suave para los títulos de sección */
+            font-weight: 700;
+            margin-bottom: 1rem;
+            font-size: 1.875rem; /* text-3xl de Tailwind */
+        }
+
+        /* Estilo unificado para los botones de acción */
+        .action-button {
+            background-color: var(--azul-petroleo); /* Azul petróleo para botones primarios */
+            color: white;
+            padding: 1rem 2.5rem;
+            border-radius: 0.75rem;
+            font-weight: 700;
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
+            text-decoration: none;
+            display: inline-block;
+            margin: 0.75rem;
+            font-size: 1.1rem;
+            letter-spacing: 0.05em;
+        }
+        .action-button:hover {
+            background-color: #1a4b7a; /* Un azul ligeramente más oscuro al pasar el ratón */
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(35, 100, 170, 0.3);
+        }
+
+        /* Styles for the scrollable menu */
+        .scrollable-menu {
+            max-height: 60vh;
+            overflow-y: auto;
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+            padding-right: 1rem; /* Añadir padding para que el scrollbar no cubra el contenido */
+            padding-left: 1rem;
+        }
+        .scrollable-menu::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Estilo de cada opción del menú */
+        .menu-option {
+            /* Fondo ligeramente translúcido para que se vea el patrón de fondo, pero se distinga del texto */
+            background-color: rgba(var(--negro-carbon), 0.1); /* Negro carbón con muy baja opacidad */
+            color: var(--negro-carbon); /* Texto principal */
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            margin-bottom: 0.75rem;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            /* Sombra de texto para las opciones del menú */
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1); /* Sombra sutil para legibilidad */
+        }
+        .menu-option:hover {
+            background-color: rgba(var(--negro-carbon), 0.15); /* Un poco más oscuro al pasar el ratón */
+        }
+        .menu-option span { /* Asegura que el texto en la opción sea legible */
+            color: var(--negro-carbon); /* Color del texto dentro de las opciones */
+            font-weight: 500; /* Ligeramente más grueso */
+        }
+
+        /* Styles for the selection circle */
+        .selection-circle {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid var(--gris-medio); /* Borde gris medio para estado vacío */
+            background-color: transparent;
+            transition: background-color 0.2s ease-in-out, border-color 0.2s ease-in-out;
+        }
+
+        /* Style for the filled circle when selected */
+        .menu-option.selected .selection-circle {
+            background-color: var(--naranja-suave); /* Naranja suave al seleccionar */
+            border-color: var(--naranja-suave); /* Borde naranja suave al seleccionar */
+        }
+    </style>
+</head>
+<body>
+    <div class="main-content-wrapper">
+        <h1 class="text-4xl md:text-5xl font-bold mb-8">¿Qué quieres hallar?</h1>
+
+        <div class="scrollable-menu w-full">
+            <div class="mb-6">
+                <h2 class="text-3xl font-semibold mb-4">Medidas de Tendencia Central</h2>
+                <div class="space-y-3">
+                    <div class="menu-option" data-option="media-promedio">
+                        <span>Media (Promedio)</span>
+                        <span class="selection-circle"></span>
+                    </div>
+                    <div class="menu-option" data-option="mediana">
+                        <span>Mediana</span>
+                        <span class="selection-circle"></span>
+                    </div>
+                    <div class="menu-option" data-option="moda">
+                        <span>Moda</span>
+                        <span class="selection-circle"></span>
+                    </div>
+                    <div class="menu-option" data-option="media-ponderada">
+                        <span>Media Ponderada</span>
+                        <span class="selection-circle"></span>
+                    </div>
+                    <div class="menu-option" data-option="media-geometrica">
+                        <span>Media Geométrica</span>
+                        <span class="selection-circle"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h2 class="text-3xl font-semibold mb-4">Medidas de Dispersión</h2>
+                <div class="space-y-3">
+                    <div class="menu-option" data-option="rango">
+                        <span>Rango</span>
+                        <span class="selection-circle"></span>
+                    </div>
+                    <div class="menu-option" data-option="varianza">
+                        <span>Varianza</span>
+                        <span class="selection-circle"></span>
+                    </div>
+                    <div class="menu-option" data-option="desviacion-estandar">
+                        <span>Desviación Estándar</span>
+                        <span class="selection-circle"></span>
+                    </div>
+                    <div class="menu-option" data-option="coeficiente-variacion">
+                        <span>Coeficiente de Variación</span>
+                        <span class="selection-circle"></span>
+                    </div>
+                    <div class="menu-option" data-option="rango-intercuartilico">
+                        <span>Rango Intercuartílico (IQR)</span>
+                        <span class="selection-circle"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex space-x-4 mt-8">
+        <a href="/" class="action-button">Volver al Inicio</a>
+
+        <button class="action-button" id="continueButton">Continuar</button>
+    </div>
+
+    <script>
+        // Get all menu options
+        const menuOptions = document.querySelectorAll('.menu-option');
+        const continueButton = document.getElementById('continueButton');
+
+        // Add a click event listener to each option
+        menuOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                // Toggle the 'selected' class on click (allows multiple selections)
+                option.classList.toggle('selected');
+            });
+        });
+
+        // Add functionality for the "Continuar" button
+        continueButton.addEventListener('click', () => {
+            // Filter to get all selected options
+            const selectedOptions = Array.from(menuOptions)
+                .filter(option => option.classList.contains('selected'))
+                .map(option => option.dataset.option); // Get the data-option value
+
+            if (selectedOptions.length > 0) {
+                console.log('Opciones seleccionadas:', selectedOptions);
+                // Redirige a la página 'continuar.html', pasando TODAS las opciones seleccionadas como parámetro
+                // Las opciones se unen con una coma para ser enviadas en la URL
+                window.location.href = `/continuar?medidas=${selectedOptions.join(',')}`;
+            } else {
+                // Si no se ha seleccionado ninguna opción, puedes mostrar un mensaje al usuario
+                alert('Por favor, selecciona al menos una opción antes de continuar.'); // Usando alert temporalmente
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Actividad de Estadística: La Moda</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <!-- MathJax para renderizar fórmulas LaTeX (mantenido del estilo anterior) -->
+    <script type="text/javascript" id="MathJax-script" async
+      src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+    </script>
+    
+    <style>
+        /* Paleta de colores basada en tonos verdes */
+        :root {
+            --fondo-verde-claro: #E8F5E9; /* Verde muy claro */
+            --simbolo-fondo-verde: #C8E6C9; /* Verde más claro para los símbolos */
+            --verde-oscuro-titulo: #2E7D32; /* Verde oscuro para títulos */
+            --texto-negro-carbon: #333;
+            --verde-principal: #4CAF50; /* Verde vibrante para botones */
+            --verde-hover: #43A047; /* Verde más oscuro al pasar el ratón */
+            --verde-exito: #66BB6A; /* Un verde amigable para mensajes de éxito */
+            --rojo-error: #D32F2F; /* Rojo para mensajes de error */
+            --fondo-blanco: #FFFFFF;
+            --sombra-suave: rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background-color: var(--fondo-verde-claro);
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+            
+            /* Fondo con símbolos matemáticos en diagonal */
+            background-image: url("data:image/svg+xml,%3Csvg width='200' height='200' viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Ctext x='40' y='60' font-family='Inter, sans-serif' font-size='80' fill='%23C8E6C9' fill-opacity='0.4'%3E%2B%3C/text%3E%3Ctext x='140' y='160' font-family='Inter, sans-serif' font-size='80' fill='%23C8E6C9' fill-opacity='0.4'%3E%C3%97%3C/text%3E%3Ctext x='140' y='60' font-family='Inter, sans-serif' font-size='80' fill='%23C8E6C9' fill-opacity='0.4'%3E-%3C/text%3E%3Ctext x='40' y='160' font-family='Inter, sans-serif' font-size='80' fill='%23C8E6C9' fill-opacity='0.4'%3E%C3%B7%3C/text%3E%3C/svg%3E");
+            background-repeat: repeat;
+            background-size: 200px 200px;
+        }
+
+        .container-wrapper {
+            max-width: 700px;
+            margin: auto;
+            background: transparent;
+            padding: 2rem;
+            box-shadow: none;
+            width: 100%;
+            text-align: left;
+        }
+        
+        h1 {
+            color: var(--verde-oscuro-titulo);
+            font-weight: 900;
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        p {
+            font-size: 1.1rem;
+            color: var(--texto-negro-carbon);
+            line-height: 1.6;
+            margin-bottom: 0.5rem;
+        }
+
+        .data-container {
+            background-color: var(--fondo-blanco);
+            padding: 20px 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px var(--sombra-suave);
+            margin-bottom: 20px;
+            text-align: center;
+            border: 2px solid var(--verde-principal);
+        }
+
+        .data-list {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: var(--verde-oscuro-titulo);
+            margin: 10px 0;
+            letter-spacing: 2px;
+        }
+
+        .options {
+            margin-top: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .options button {
+            background-color: var(--verde-principal);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s;
+            font-weight: bold;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .options button:hover {
+            background-color: var(--verde-hover);
+            transform: translateY(-2px);
+        }
+
+        .feedback-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            visibility: hidden;
+            opacity: 0;
+            transition: visibility 0s, opacity 0.3s ease;
+        }
+
+        .feedback-overlay.show {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .feedback-box {
+            background-color: var(--fondo-blanco);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px var(--sombra-suave);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            border: 2px solid;
+            position: relative;
+        }
+
+        .feedback-box.correct {
+            border-color: var(--verde-exito);
+        }
+
+        .feedback-box.incorrect {
+            border-color: var(--rojo-error);
+        }
+
+        .feedback-title {
+            font-size: 1.8em;
+            margin-bottom: 15px;
+        }
+
+        .feedback-title.correct {
+            color: var(--verde-exito);
+        }
+
+        .feedback-title.incorrect {
+            color: var(--rojo-error);
+        }
+
+        .feedback-message {
+            font-size: 1.2em;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        
+        .feedback-buttons button {
+            background-color: var(--verde-principal);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s;
+            font-weight: bold;
+        }
+
+        .feedback-buttons button:hover {
+            background-color: var(--verde-hover);
+            transform: translateY(-2px);
+        }
+
+        .navigation-header {
+            width: 100%;
+            padding: 10px;
+            background-color: var(--verde-principal);
+            color: white;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-wrapper">
+        <button class="return-button" onclick="window.location.href='migueeeeeeeeee'">x</button> 
+        <header class="navigation-header">
+            <p>Nivel 2: Fácil</p>
+        </header>
+        <center>
+            <h1>Actividad de Estadística: ¡Encuentra la Moda!</h1>
+            <p>¡Hola! Tu misión en esta actividad es observar la siguiente DATOS de barras y determinar cuál es la **moda**.</p>
+            <p>Recuerda que la "moda" es el valor que aparece con mayor frecuencia o el más alto en un conjunto de datos.</p>
+
+            <div class="chart-container">
+                <p>Aquí tienes los datos:</p>
+                <div class="data-container">
+                    <p class="data-list">A: 2</p>
+                    <p class="data-list">B: 5</p>
+                    <p class="data-list">C: 6</p>
+                    <p class="data-list">D: 13</p>
+                </div>
+            </div>
+
+            <p>¿Cuál de los siguientes datos es la moda?</p>
+
+            <div class="options">
+                <button onclick="checkAnswer('A')">Categoría A</button>
+                <button onclick="checkAnswer('B')">Categoría B</button>
+                <button onclick="checkAnswer('C')">Categoría C</button>
+                <button onclick="checkAnswer('D')">Categoría D</button>
+            </div>
+        </center>
+    </div>
+
+    <div id="feedbackOverlay" class="feedback-overlay">
+        <div id="feedbackBox" class="feedback-box">
+            <h2 id="feedbackTitle" class="feedback-title"></h2>
+            <p id="feedbackMessage" class="feedback-message"></p>
+            <div class="feedback-buttons">
+                <button class="close-button" onclick="hideFeedback()">Cerrar</button>
+                <button class="return-button" onclick="window.location.href='migueeeeeeeeee'">Volver a los niveles</button>
+                <button class="return-button" onclick="window.location.href='nivel1.html'">Volver al nivel anterior</button>
+                <button class="next-level-button" onclick="window.location.href='nivel3.html'">Siguiente Nivel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const correctAnswer = 'D';
+
+        function checkAnswer(selectedCategory) {
+            const feedbackOverlay = document.getElementById('feedbackOverlay');
+            const feedbackBox = document.getElementById('feedbackBox');
+            const feedbackTitle = document.getElementById('feedbackTitle');
+            const feedbackMessage = document.getElementById('feedbackMessage');
+            
+            // Limpiar clases de estilo de retroalimentación
+            feedbackBox.classList.remove('correct', 'incorrect');
+            feedbackTitle.classList.remove('correct', 'incorrect');
+
+            if (selectedCategory === correctAnswer) {
+                feedbackTitle.textContent = "¡Correcto!";
+                feedbackTitle.classList.add('correct');
+                feedbackMessage.innerHTML = "¡Felicidades! Has identificado correctamente la moda. La moda es el valor que aparece con mayor frecuencia en un conjunto de datos, y en esta gráfica, la **Categoría D** es la que tiene la barra más alta (frecuencia de 13).";
+                feedbackBox.classList.add('correct');
+            } else {
+                feedbackTitle.textContent = "¡Incorrecto!";
+                feedbackTitle.classList.add('incorrect');
+                feedbackMessage.innerHTML = `Tu respuesta es incorrecta. La moda es el valor o categoría que aparece con mayor frecuencia en un conjunto de datos. En esta gráfica, busca la barra más alta, que corresponde a la **Categoría D**.`;
+                feedbackBox.classList.add('incorrect');
+            }
+            feedbackOverlay.classList.add('show');
+        }
+
+        function hideFeedback() {
+            document.getElementById('feedbackOverlay').classList.remove('show');
+        }
+    </script>
+</body>
+</html>

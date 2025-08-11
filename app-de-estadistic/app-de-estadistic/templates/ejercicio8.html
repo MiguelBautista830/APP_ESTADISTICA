@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Actividad de Estadística: La Mediana</title>
+
+    <!-- Enlace a la CDN de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Enlace a la fuente Inter de Google Fonts para un aspecto moderno y legible -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <!-- MathJax para renderizar fórmulas LaTeX (si se necesitan) -->
+    <script type="text/javascript" id="MathJax-script" async
+      src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+    </script>
+
+    <style>
+        /* Paleta de colores consistente con los ejercicios anteriores */
+        :root {
+            --fondo-verde-claro: #E8F5E9; /* Verde muy claro */
+            --simbolo-fondo-verde: #C8E6C9; /* Verde más claro para los símbolos */
+            --verde-oscuro-titulo: #2E7D32; /* Verde oscuro para títulos */
+            --texto-negro-carbon: #333;
+            --verde-principal: #4CAF50; /* Verde vibrante para botones y bordes */
+            --verde-hover: #43A047; /* Verde más oscuro al pasar el ratón */
+            --verde-exito: #66BB6A; /* Un verde amigable para mensajes de éxito */
+            --rojo-error: #D32F2F; /* Rojo para mensajes de error */
+            --fondo-blanco: #FFFFFF;
+            --sombra-suave: rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background-color: var(--fondo-verde-claro);
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+
+            /* Fondo con símbolos matemáticos en diagonal para un toque visual */
+            background-image: url("data:image/svg+xml,%3Csvg width='200' height='200' viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Ctext x='40' y='60' font-family='Inter, sans-serif' font-size='80' fill='%23C8E6C9' fill-opacity='0.4'%3E%2B%3C/text%3E%3Ctext x='140' y='160' font-family='Inter, sans-serif' font-size='80' fill='%23C8E6C9' fill-opacity='0.4'%3E%C3%97%3C/text%3E%3Ctext x='140' y='60' font-family='Inter, sans-serif' font-size='80' fill='%23C8E6C9' fill-opacity='0.4'%3E-%3C/text%3E%3Ctext x='40' y='160' font-family='Inter, sans-serif' font-size='80' fill='%23C8E6C9' fill-opacity='0.4'%3E%C3%B7%3C/text%3E%3C/svg%3E");
+            background-repeat: repeat;
+            background-size: 200px 200px;
+        }
+
+        /* Contenedor principal para centrar y dar un aspecto más limpio */
+        .container-wrapper {
+            max-width: 700px;
+            margin: auto;
+            background: transparent;
+            padding: 2rem;
+            box-shadow: none;
+            width: 100%;
+            text-align: left;
+        }
+
+        /* Estilos para animar los botones al pasar el ratón */
+        .options button:hover, .feedback-buttons button:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen p-8 box-border">
+    <div class="container-wrapper">
+        <!-- Botón de regreso a la página principal -->
+        <button class="text-xl font-bold p-2 bg-transparent border-none cursor-pointer absolute top-4 left-4" onclick="window.location.href='migueeeeeeeeee'">x</button>
+
+        <!-- Encabezado de navegación -->
+        <header class="w-full p-3 bg-[var(--verde-principal)] text-white rounded-lg mb-6 font-bold text-center">
+            <p>Nivel 8: Fácil</p>
+        </header>
+
+        <main class="text-center">
+            <h1 class="text-[var(--verde-oscuro-titulo)] font-black text-2xl md:text-3xl lg:text-4xl mb-6">Actividad de Estadística: ¡Encuentra la Mediana!</h1>
+            <p class="text-lg text-[var(--texto-negro-carbon)] leading-relaxed mb-4">
+                Tu objetivo es encontrar la <strong>mediana</strong> en el siguiente conjunto de datos que representa las edades de 7 niños.
+            </p>
+            <p class="text-lg text-[var(--texto-negro-carbon)] leading-relaxed mb-4">
+                Recuerda: la "mediana" es el valor que se encuentra justo en el centro después de ordenar todos los datos de menor a mayor.
+            </p>
+
+            <div class="bg-[var(--fondo-blanco)] p-6 md:p-8 rounded-xl shadow-lg mb-6 border-2 border-[var(--verde-principal)]">
+                <p class="text-lg font-bold text-[var(--verde-oscuro-titulo)]">
+                    Las edades son: <strong id="unsorted-data">5, 11, 8, 14, 6, 12, 10</strong>
+                </p>
+            </div>
+
+            <p class="text-lg font-bold text-[var(--texto-negro-carbon)] mt-8">¿Cuál es la mediana de estas edades?</p>
+
+            <div class="options mt-5 flex flex-wrap justify-center gap-4">
+                <button onclick="checkAnswer('8')" class="bg-[var(--verde-principal)] text-white px-6 py-3 border-none rounded-full text-lg cursor-pointer transition-all duration-300 font-bold shadow-md hover:bg-[var(--verde-hover)]">8</button>
+                <button onclick="checkAnswer('9')" class="bg-[var(--verde-principal)] text-white px-6 py-3 border-none rounded-full text-lg cursor-pointer transition-all duration-300 font-bold shadow-md hover:bg-[var(--verde-hover)]">9</button>
+                <button onclick="checkAnswer('10')" class="bg-[var(--verde-principal)] text-white px-6 py-3 border-none rounded-full text-lg cursor-pointer transition-all duration-300 font-bold shadow-md hover:bg-[var(--verde-hover)]">10</button>
+                <button onclick="checkAnswer('11')" class="bg-[var(--verde-principal)] text-white px-6 py-3 border-none rounded-full text-lg cursor-pointer transition-all duration-300 font-bold shadow-md hover:bg-[var(--verde-hover)]">11</button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Contenedor del feedback (modal) -->
+    <div id="feedbackOverlay" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[1000] invisible opacity-0 transition-all duration-300">
+        <div id="feedbackBox" class="bg-[var(--fondo-blanco)] p-8 rounded-xl shadow-2xl text-center max-w-xl w-11/12 border-2 border-solid relative">
+            <h2 id="feedbackTitle" class="text-3xl font-extrabold mb-4"></h2>
+            <p id="feedbackMessage" class="text-xl leading-relaxed mb-6"></p>
+            <div class="feedback-buttons flex flex-wrap justify-center gap-4 mt-6">
+                <button class="bg-[var(--verde-principal)] text-white px-6 py-3 border-none rounded-full text-lg cursor-pointer transition-all duration-300 font-bold shadow-md" onclick="hideFeedback()">Cerrar</button>
+                <button class="bg-[var(--verde-principal)] text-white px-6 py-3 border-none rounded-full text-lg cursor-pointer transition-all duration-300 font-bold shadow-md" onclick="window.location.href='index.html'">Volver a los niveles</button>
+                <button class="bg-[var(--verde-principal)] text-white px-6 py-3 border-none rounded-full text-lg cursor-pointer transition-all duration-300 font-bold shadow-md" onclick="window.location.href='nivel7.html'">Volver al nivel anterior</button>
+                <button class="bg-[var(--verde-principal)] text-white px-6 py-3 border-none rounded-full text-lg cursor-pointer transition-all duration-300 font-bold shadow-md" onclick="window.location.href='nivel9.html'">Siguiente Nivel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Maneja la lógica para verificar la respuesta del usuario y mostrar el feedback.
+         * @param {string} selectedValue - La opción seleccionada por el usuario.
+         */
+        function checkAnswer(selectedValue) {
+            const correctAnswer = '10'; // La mediana de (5, 6, 8, 10, 11, 12, 14) es 10.
+            const feedbackOverlay = document.getElementById('feedbackOverlay');
+            const feedbackBox = document.getElementById('feedbackBox');
+            const feedbackTitle = document.getElementById('feedbackTitle');
+            const feedbackMessage = document.getElementById('feedbackMessage');
+
+            // Reiniciar clases para un nuevo intento
+            feedbackBox.classList.remove('correct', 'incorrect');
+            feedbackTitle.classList.remove('correct', 'incorrect');
+
+            if (selectedValue === correctAnswer) {
+                feedbackTitle.textContent = "¡Correcto!";
+                feedbackTitle.classList.add('correct');
+                feedbackMessage.innerHTML = "¡Felicidades! La mediana es <strong>10</strong>. En el conjunto ordenado (5, 6, 8, <strong>10</strong>, 11, 12, 14), el número 10 está justo en el centro.";
+                feedbackBox.classList.add('correct');
+            } else {
+                feedbackTitle.textContent = "¡Incorrecto!";
+                feedbackTitle.classList.add('incorrect');
+                feedbackMessage.innerHTML = "Respuesta incorrecta. La mediana es el valor central de un conjunto de datos ordenado. Primero debes ordenar los números (5, 6, 8, 10, 11, 12, 14) y luego encontrar el valor que está en la mitad.";
+                feedbackBox.classList.add('incorrect');
+            }
+            feedbackOverlay.classList.add('show');
+        }
+
+        /**
+         * Oculta el modal de feedback.
+         */
+        function hideFeedback() {
+            document.getElementById('feedbackOverlay').classList.remove('show');
+        }
+    </script>
+</body>
+</html>

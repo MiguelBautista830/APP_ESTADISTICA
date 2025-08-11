@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estadística Fácil</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* Paleta de colores "Calm Analytics" */
+        :root {
+            --azul-petroleo: #2364AA;
+            --celeste-claro: #73BFB8;
+            --gris-claro: #F5F5F5;
+            --gris-medio: #C5C6C7; /* Usado para la opacidad de los símbolos */
+            --naranja-suave: #FFA630;
+            --negro-carbon: #333333;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--gris-claro); /* Fondo base general: gris claro notorio */
+            color: var(--negro-carbon); /* Texto principal */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+            padding: 2rem; /* Añadir padding para espacios en pantallas pequeñas */
+
+            /* --- Fondo con símbolos matemáticos en diagonal --- */
+            /* Los símbolos son un SVG codificado en base64 para un fondo repetible */
+            /* Se han ajustado las coordenadas para que formen líneas diagonales al repetirse */
+            background-image: url("data:image/svg+xml,%3Csvg width='200' height='200' viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Ctext x='40' y='60' font-family='Inter, sans-serif' font-size='80' fill='%23C5C6C7' fill-opacity='0.2'%3E%2B%3C/text%3E%3Ctext x='140' y='160' font-family='Inter, sans-serif' font-size='80' fill='%23C5C6C7' fill-opacity='0.2'%3E%C3%97%3C/text%3E%3Ctext x='140' y='60' font-family='Inter, sans-serif' font-size='80' fill='%23C5C6C7' fill-opacity='0.2'%3E-%3C/text%3E%3Ctext x='40' y='160' font-family='Inter, sans-serif' font-size='80' fill='%23C5C6C7' fill-opacity='0.2'%3E%C3%B7%3C/text%3E%3C/svg%3E");
+            background-repeat: repeat; /* Repetir el patrón en todo el fondo */
+            background-size: 200px 200px; /* Tamaño de cada unidad del patrón */
+        }
+
+        /* Contenedor principal para el contenido, sin fondo ni sombra para fusionarse con el body */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            max-width: 600px;
+            width: 100%;
+            padding: 2rem;
+            /* Asegurar que el contenido principal esté por encima del fondo */
+            position: relative; 
+            z-index: 1;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo-section img {
+            max-width: 100px;
+            height: auto;
+        }
+
+        .logo-section h1 {
+            color: var(--azul-petroleo);
+            font-weight: 900;
+            font-size: 3rem;
+            line-height: 1;
+            margin: 0;
+        }
+
+        p {
+            color: var(--negro-carbon);
+            margin-bottom: 2.5rem;
+            font-size: 1.15rem;
+        }
+
+        .action-button {
+            background-color: var(--azul-petroleo);
+            color: white;
+            padding: 1rem 2.5rem;
+            border-radius: 0.75rem;
+            font-weight: 700;
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
+            text-decoration: none;
+            display: inline-block;
+            margin: 0.75rem;
+            font-size: 1.1rem;
+            letter-spacing: 0.05em;
+        }
+
+        .action-button:hover {
+            background-color: #1a4b7a;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(35, 100, 170, 0.3);
+        }
+
+        .accent-button {
+            background-color: var(--naranja-suave);
+            color: var(--negro-carbon);
+        }
+
+        .accent-button:hover {
+            background-color: #d18721;
+            box-shadow: 0 8px 20px rgba(255, 166, 48, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="main-content">
+        <div class="logo-section">
+            <img src="/static/b.jpeg" alt="Logo Data Studio">
+            <h1>DATA STUDIO</h1>
+        </div>
+
+        <p>Tu herramienta intuitiva para resolver y entender las medidas estadísticas.</p>
+
+        <div class="flex flex-col md:flex-row justify-center items-center mt-6">
+            <a href="/resolver-aprender" class="action-button">
+                Resolver y Aprender
+            </a>
+            <a href="/practica" class="action-button accent-button">
+                Practicar
+            </a>
+        </div>
+    </div>
+</body>
+</html>
